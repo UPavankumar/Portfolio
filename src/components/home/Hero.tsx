@@ -8,6 +8,22 @@ import { playClickSound, playHoverSound } from "../../lib/sound";
 import GradientField from "../GradientField";
 import StackRibbon from "./StackRibbon";
 
+/** Generated artwork (public/images/hero.jpg) blended over the live field; hidden if missing. */
+function HeroArt() {
+  const [ok, setOk] = useState(true);
+  if (!ok) return null;
+  return (
+    <img
+      src="/images/hero.jpg"
+      alt=""
+      onError={() => setOk(false)}
+      className="kenburns absolute inset-0 h-full w-full object-cover opacity-80 mix-blend-screen"
+      decoding="async"
+      fetchPriority="high"
+    />
+  );
+}
+
 const GREETING = [
   "Good day. I'm Alfred, Pavan's assistant.",
   "I know his projects, his stack and the kind of roles he's looking for. What would you like to know?",
@@ -137,6 +153,7 @@ export default function Hero() {
       {/* Live colour field, darkened behind the text column so copy stays readable */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <GradientField />
+        <HeroArt />
         <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(14,15,17,0.88)_0%,rgba(14,15,17,0.6)_40%,rgba(14,15,17,0)_72%)]" />
         <div className="absolute inset-0 bg-ink/45 lg:hidden" />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink to-transparent" />

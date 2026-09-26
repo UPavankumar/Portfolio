@@ -6,6 +6,7 @@ import { projects } from "../../data/resume";
 import { openAlfred } from "../../lib/alfred";
 import { playClickSound, playHoverSound } from "../../lib/sound";
 import LiveDemo from "./demos/LiveDemo";
+import ProjectCover from "../ProjectCover";
 import { PROJECT_COLOR } from "../../data/colors";
 
 // Short names for the switcher under the sticky replay
@@ -27,7 +28,7 @@ function ProjectStory({ index, isActive }: { index: number; isActive: boolean })
         isActive ? "lg:opacity-100" : "lg:opacity-40"
       }`}
     >
-      <span aria-hidden className="mb-5 block h-1 w-10 rounded-full" style={{ background: PROJECT_COLOR[p.id] }} />
+      <ProjectCover id={p.id} className="max-w-[30rem]" />
       <h3 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[2.1rem]">{p.title}</h3>
       <p className="mt-5 max-w-[38rem] text-[16px] leading-relaxed text-mut">{p.problem}</p>
       <p className="mt-5 max-w-[38rem] text-lg font-medium leading-snug text-fg">{p.outcome}</p>

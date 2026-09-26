@@ -6,6 +6,7 @@ import FieldBackdrop, { PALETTES } from "../components/FieldBackdrop";
 import LiveDemo from "../components/home/demos/LiveDemo";
 import { SHORT } from "../components/home/WorkShowcase";
 import { PROJECT_COLOR } from "../data/colors";
+import ProjectCover from "../components/ProjectCover";
 import { openAlfred } from "../lib/alfred";
 import { playClickSound, playHoverSound } from "../lib/sound";
 
@@ -17,7 +18,7 @@ export default function Projects() {
       <Nav />
       <main id="main" className="w-full overflow-x-clip">
         <section className="relative isolate overflow-hidden">
-        <FieldBackdrop palette={PALETTES.work} seed={5.7} />
+        <FieldBackdrop palette={PALETTES.work} image="work" />
         <div className="mx-auto max-w-[80rem] px-4 pb-20 pt-36 sm:px-6 sm:pt-44 md:px-10">
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
@@ -56,7 +57,7 @@ export default function Projects() {
           <article key={p.id} id={p.id} className="border-t border-line">
             <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-12 px-4 py-24 sm:px-6 md:px-10 lg:grid-cols-12 lg:gap-14">
               <div className="lg:col-span-5">
-                <span aria-hidden className="mb-5 block h-1 w-10 rounded-full" style={{ background: PROJECT_COLOR[p.id] }} />
+                <ProjectCover id={p.id} />
                 <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-4xl">{p.title}</h2>
                 <p className="mt-5 text-xl font-medium leading-snug text-fg/90">{p.outcome}</p>
 

@@ -187,3 +187,23 @@ article[id] {
 @media (prefers-reduced-motion: reduce) {
   .glow-drift { animation: none; }
 }
+
+/* Slow movement for header art and gradients */
+@keyframes kenburns {
+  0% { transform: scale(1.04) translate3d(0, 0, 0); }
+  100% { transform: scale(1.16) translate3d(-3%, -2%, 0); }
+}
+.kenburns {
+  animation: kenburns 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(4%, -3%, 0) rotate(6deg); }
+}
+.drift {
+  animation: drift 18s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kenburns, .drift { animation: none; }
+}
