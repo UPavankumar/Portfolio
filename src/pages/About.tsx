@@ -3,10 +3,20 @@ import { MotionConfig, motion } from "framer-motion";
 import { DownloadSimple } from "@phosphor-icons/react";
 import Nav from "../components/Nav";
 import SiteFooter from "../components/SiteFooter";
+import Faq from "../components/Faq";
+import { ABOUT_FAQ } from "../data/faqs";
 import FieldBackdrop, { PALETTES } from "../components/FieldBackdrop";
 import { certifications, education, employment, profile, skills } from "../data/resume";
 
 const FOCUS = [
+  {
+    title: "Lead ingestion and routing",
+    body: "Agents that take in 100+ inbound emails a day, categorize each one, research the sender and assign leads round-robin by region and seniority, with PostgreSQL kept in sync with Odoo.",
+  },
+  {
+    title: "Fast websites that rank",
+    body: "Enterprise websites built for speed and search. My latest scores 100 for performance, ranks well, and runs a content engine that researches topics and keywords and writes to EEAT standards.",
+  },
   {
     title: "Real-time voice",
     body: "Voice loops on WebRTC and Whisper that answer fast enough to feel like a phone call, handle interruptions and keep working when a provider goes down.",
@@ -84,6 +94,74 @@ export default function About() {
           </div>
         </section>
 
+        <section className="border-t border-line">
+          <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-12 px-4 py-24 sm:px-6 md:px-10 lg:grid-cols-12">
+            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-4xl lg:col-span-5">
+              How I got here.
+            </h2>
+            <div className="space-y-5 text-[17px] leading-relaxed text-mut lg:col-span-7">
+              <p>
+                I studied Computer Science with a specialisation in Data Science at MVJ College of Engineering in Bengaluru,
+                graduating in 2024. Data science taught me to look at problems through the data behind them, but the part
+                I enjoyed most was always what happened after the analysis: turning an insight into something that runs
+                on its own.
+              </p>
+              <p>
+                My first professional role was as a Data Analyst Consultant at Spire Technologies. I built Python and SQL
+                pipelines that processed more than 100,000 records with better data quality, created Power BI dashboards
+                for recruitment analytics that cut reporting turnaround by 15%, and optimised MongoDB workflows with Python
+                and AWS. It was my first taste of how much time an organisation spends moving data around by hand.
+              </p>
+              <p>
+                In July 2025 I joined Envision Beyond as a Business Analyst Trainee. The team had no data pipelines yet, so I
+                wrote the first ETL scripts for extraction, clean-up and scheduled refreshes, automated recurring reports and
+                manual data entry with Python, and built the early dashboards that later became the reporting layer for the
+                AI automation work. Three months later I was promoted straight to Business Analyst, skipping a level.
+              </p>
+              <p>
+                Since then my work has been about replacing manual workflows with systems. I led the multi-tenant
+                e-Invoicing platform that now processes more than 2,000 financial documents a month for Malaysian LHDN
+                compliance. I built an email lead agent that handles more than 100 inbound emails a day, categorizing,
+                researching, drafting and assigning each lead by region and seniority, with PostgreSQL synced to Odoo. I
+                built the company's enterprise website, which scores 100 for performance and ranks well, and the content
+                engine that runs on it, which brought in qualified inbound leads within 30 days and first-page rankings
+                within two months. Alongside that I built Aria, a real-time voice assistant, and migrated legacy UiPath
+                workflows to IBM RPA.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-line">
+          <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-12 px-4 py-24 sm:px-6 md:px-10 lg:grid-cols-12">
+            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-4xl lg:col-span-5">
+              What I mean when I say AI.
+            </h2>
+            <div className="space-y-5 text-[17px] leading-relaxed text-mut lg:col-span-7">
+              <p>
+                A lot of what is sold as AI today is a chatbot with a language model behind it. That can be useful, but it is
+                rarely what changes how a business runs. The systems that do are pipelines, and the model is only one step
+                inside them.
+              </p>
+              <p>
+                A real AI system starts with <strong className="text-fg">data ingestion</strong>: pulling emails, documents
+                and records from the places they already arrive. It <strong className="text-fg">categorizes</strong> what
+                comes in, deciding what each item is and what should happen to it. It <strong className="text-fg">extracts
+                and validates</strong>, turning messy input into structured data and refusing anything that does not pass
+                the rules. It <strong className="text-fg">routes and assigns</strong>, sending each item to the right
+                person or system, for example leads by region and seniority. And it <strong className="text-fg">integrates
+                and records</strong>, writing results into PostgreSQL, Odoo or Outlook and keeping an audit trail of every
+                step.
+              </p>
+              <p>
+                The language model does the parts that need language: reading an email, drafting a reply, summarising a
+                company, writing an article. Everything around it is engineering, and that engineering decides whether the
+                system can be trusted with 100 emails a day or 2,000 documents a month.
+              </p>
+            </div>
+          </div>
+        </section>
+
         <section aria-labelledby="experience" className="border-t border-line">
           <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-12 px-4 py-24 sm:px-6 md:px-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
@@ -152,6 +230,43 @@ export default function About() {
             </div>
           </div>
         </section>
+        <section className="border-t border-line">
+          <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-12 px-4 py-24 sm:px-6 md:px-10 lg:grid-cols-12">
+            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-4xl lg:col-span-5">
+              What working with me looks like.
+            </h2>
+            <div className="space-y-5 text-[17px] leading-relaxed text-mut lg:col-span-7">
+              <p>
+                I start by understanding the work, not the technology. That means talking to the people who do the job
+                today, watching where the data comes from and where it goes, and writing down what they check and where
+                things go wrong. It is the least glamorous part of any project and the one that decides whether the result
+                gets used.
+              </p>
+              <p>
+                Then I build in small, working pieces. The first version handles one well-defined flow end to end, in
+                production, with real data. It is measured against numbers that matter to the business, such as time to
+                reply, documents processed, rejections or hours saved, before anything is widened.
+              </p>
+              <p>
+                I explain what I build in plain language. The people who own a process should understand what the system
+                does, where a person still decides, and what happens when something fails. Every system I ship keeps a
+                record of what it did, so nobody has to take its behaviour on trust.
+              </p>
+              <p>
+                I also care about handover. A system should not depend on me to keep running. That means clear
+                configuration instead of hard-coded rules, logs that explain what happened, and documentation that the next
+                person can follow. The e-Invoicing platform, for example, is set up so that adding a new tenant is a
+                configuration task rather than a development project.
+              </p>
+              <p>
+                And I stay close to outcomes. A pipeline that runs but that nobody relies on is not finished. I would rather
+                ship something modest that a team uses every day than something impressive that sits unused. Usefulness is the only benchmark I trust.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <Faq id="about-faq" title="For recruiters and hiring managers" intro="The questions I am asked most in interviews and first calls." items={ABOUT_FAQ} />
       </main>
       <SiteFooter />
     </MotionConfig>

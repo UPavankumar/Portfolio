@@ -12,6 +12,7 @@ export default function SiteFooter({ onEnterAnimus }: { onEnterAnimus?: () => vo
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
           <Link to="/about" className="hover:text-fg">About</Link>
           <Link to="/projects" className="hover:text-fg">Work</Link>
+          <Link to="/blog" className="hover:text-fg">Blog</Link>
           <Link to="/contact" className="hover:text-fg">Contact</Link>
           <a href={profile.github} target="_blank" rel="noreferrer" className="hover:text-fg">GitHub</a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer" className="hover:text-fg">LinkedIn</a>

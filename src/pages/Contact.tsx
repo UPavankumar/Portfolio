@@ -3,6 +3,8 @@ import { motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Check, CheckCircle, Copy, PaperPlaneRight } from "@phosphor-icons/react";
 import Nav from "../components/Nav";
 import SiteFooter from "../components/SiteFooter";
+import Faq from "../components/Faq";
+import { CONTACT_FAQ } from "../data/faqs";
 import FieldBackdrop, { PALETTES } from "../components/FieldBackdrop";
 import { openAlfred } from "../lib/alfred";
 import { profile } from "../data/resume";
@@ -224,6 +226,54 @@ export default function Contact() {
             </div>
           </div>
         </div>
+        <section className="border-t border-line">
+          <div className="mx-auto max-w-[80rem] px-4 py-24 sm:px-6 md:px-10">
+            <h2 className="max-w-[40rem] text-3xl font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-4xl">
+              How a project starts.
+            </h2>
+            <ol className="mt-12 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
+              {[
+                ["You describe the work", "Tell me, in plain language, what is being done by hand today: where the information comes from, how much there is, who handles it and where it needs to end up. A few paragraphs are enough to start."],
+                ["We map the real process", "I ask questions and, where possible, look at real examples: the emails, documents, spreadsheets or records involved. The goal is to understand the process as it actually runs, including the exceptions and the things that go wrong."],
+                ["I propose the first flow", "Rather than a large plan, I suggest one well-defined flow to automate first, what it would replace, where a person stays in control and how we would measure whether it works."],
+                ["We build and measure", "The first flow goes into production with real data. We watch the numbers that matter, such as time saved, error rates or response times, and improve it before widening the scope to the next flow."],
+              ].map(([t, b], i) => (
+                <li key={t} className="flex gap-5">
+                  <span className="mt-1 text-[15px] font-semibold tabular-nums text-acc">{i + 1}</span>
+                  <div>
+                    <h3 className="text-xl font-semibold text-fg">{t}</h3>
+                    <p className="mt-2 text-[16px] leading-relaxed text-mut">{b}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="border-t border-line">
+          <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-12 px-4 py-24 sm:px-6 md:px-10 lg:grid-cols-12">
+            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-4xl lg:col-span-4">
+              What I can help with.
+            </h2>
+            <dl className="grid grid-cols-1 gap-x-10 gap-y-9 sm:grid-cols-2 lg:col-span-8">
+              {[
+                ["Invoices and documents", "Invoices, credit and debit notes, purchase orders and reports arriving as PDFs or spreadsheets, extracted, validated and delivered into your database, ERP or a regulatory gateway such as LHDN MyInvois."],
+                ["Inbound email and leads", "Shared inboxes where enquiries wait. An agent can categorize every message, research senders, draft replies and assign leads to the right person by region, seniority or any rule you choose, with your CRM kept in sync."],
+                ["Data moving between systems", "Information copied by hand from one tool to another, such as email to CRM, spreadsheet to database or form to report. Pipelines with proper validation remove the copying and the errors that come with it."],
+                ["Phone conversations", "Routine calls such as bookings, rescheduling and common questions, handled by a real-time voice assistant that answers instantly, handles interruptions and hands over to a person when needed."],
+                ["Websites and content", "A fast, well-structured website and a content engine that researches topics and keywords, writes to EEAT standards and publishes consistently, so the right customers can find you."],
+                ["Reporting", "Dashboards in Power BI or Tableau that turn operational data into numbers people actually use, fed automatically so nobody rebuilds the same report every week."],
+              ].map(([t, b]) => (
+                <div key={t}>
+                  <dt className="text-lg font-semibold text-fg">{t}</dt>
+                  <dd className="mt-2 text-[16px] leading-relaxed text-mut">{b}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <Faq id="contact-faq" title="Before you write" intro="What to expect, what to include and how I work. If your question is not here, ask Alfred or just send it." items={CONTACT_FAQ} />
       </main>
       <SiteFooter />
     </MotionConfig>

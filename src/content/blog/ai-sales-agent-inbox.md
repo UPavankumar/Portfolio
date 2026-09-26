@@ -1,6 +1,6 @@
 Inbound leads are the cheapest customers a business will ever get. Someone found you, decided you might be able to help, and wrote to you. Then, in a lot of companies, the email sits in a shared inbox. Someone eventually opens it, looks up the company, thinks about what to say, writes a reply and forgets to follow up. By the time the answer goes out, hours or days have passed, and the lead has often talked to someone faster.
 
-I built an AI lead generation and sales agent to close that gap. It reads inbound email through the Microsoft Graph API, researches the company that wrote in, writes a personalised reply with a Groq-hosted LLaMA model, creates the reply as a draft in Outlook, and tracks responses, with PostgreSQL as the system of record. This post explains how an agent like that is structured, why it drafts instead of sending, and what it takes to make its replies actually good.
+I built an AI lead generation and sales agent to close that gap. It reads inbound email through the Microsoft Graph API, categorizes it, researches the company that wrote in, writes a personalised reply with a Groq-hosted LLaMA model, creates the reply as a draft in Outlook, assigns the lead round-robin by region and seniority, and tracks responses, with PostgreSQL as the system of record synced to Odoo. It handles more than 100 inbound emails every day. This post explains how an agent like that is structured, why it drafts instead of sending, and what it takes to make its replies actually good.
 
 ## The real problem is not writing emails
 
@@ -24,7 +24,8 @@ The agent is a pipeline of small, focused steps rather than one giant prompt. Ea
 4. **Research.** The agent gathers context about the company so the reply can be specific.
 5. **Draft.** The language model writes a reply using the message, the research and guidance about tone and what the business offers.
 6. **Save as a draft.** The reply is created as a draft in Outlook, in the right thread, ready for a person to review.
-7. **Track.** The lead and its status are recorded in PostgreSQL, and later replies are matched back to the conversation.
+7. **Assign.** Each lead is routed to a salesperson, round-robin within the right region and seniority level.
+8. **Track.** The lead and its status are recorded in PostgreSQL, synced to Odoo, and later replies are matched back to the conversation.
 
 On the home page of this site there is a simulated replay of this flow: a new email arrives in a shared inbox, the agent researches the sender's company, and a reply types itself out and is saved to Outlook drafts, with the lead logged in the database.
 
@@ -60,6 +61,16 @@ Getting the model to write a good sales reply is mostly about constraints. Usefu
 - **Propose one concrete next step**, such as a short call at a suggested time, rather than a vague "let me know".
 - **Match the company's voice.** The drafts should sound like the team that will be sending them.
 
+## Routing: the right lead to the right person
+
+At volume, who answers a lead matters as much as how fast. The agent handles more than 100 inbound emails a day, so assignment cannot be manual.
+
+Leads are routed using round-robin within two dimensions: **region** and **seniority level**. A lead is first matched to the region it belongs to, then to the seniority level that fits it, for example a large account going to a senior salesperson and a smaller enquiry to someone earlier in their career. Within that group, round-robin spreads leads evenly, so nobody is buried while others sit idle, and every lead has a clear owner from the moment it arrives.
+
+The assignment is written to PostgreSQL and reflected in Odoo, the business's CRM, so each salesperson sees their new leads where they already work. Nobody has to copy anything between systems, and managers can see exactly who owns which lead.
+
+This is what separates a real AI system from "an LLM connected to a chatbot". The language model is one step. The value comes from the whole pipeline around it: ingestion, categorization, research, drafting, assignment and a CRM that stays in sync on its own.
+
 ## Microsoft Graph: working inside Outlook
 
 Because the agent lives inside Microsoft 365, the Microsoft Graph API is the backbone of the system. It provides everything the agent needs: reading messages, identifying conversation threads, creating reply drafts in the right thread, and reading later replies.
@@ -70,9 +81,9 @@ A few practical points matter here:
 - **Threading matters.** Drafts must be created as replies in the original conversation, so the recipient sees a normal thread.
 - **Processing must be safe to repeat.** If the agent restarts, it must not create a second draft for a lead it already handled.
 
-## PostgreSQL as the system of record
+## PostgreSQL and Odoo as the system of record
 
-Every lead, every draft and every response is recorded in PostgreSQL. This gives the sales process something inboxes never provide: a clear, queryable picture of what is happening.
+Every lead, every draft, every assignment and every response is recorded in PostgreSQL and reflected in Odoo. This gives the sales process something inboxes never provide: a clear, queryable picture of what is happening.
 
 - **Which leads came in this week, and how quickly were they answered?**
 - **Which drafts were sent, and which are still waiting for review?**

@@ -46,12 +46,12 @@ export const projects: Project[] = [
     id: "sales-agent",
     index: "02",
     title: "AI Lead Generation & Sales Agent",
-    stack: ["Python", "Microsoft Graph API", "Groq LLaMA", "PostgreSQL"],
-    problem: "Inbound leads sat in a shared inbox; research and first replies took hours of manual work.",
+    stack: ["Python", "Microsoft Graph API", "Groq LLaMA", "PostgreSQL", "Odoo CRM"],
+    problem: "Inbound leads sat in a shared inbox; categorizing, assigning, researching and replying took hours of manual work.",
     build:
-      "Agent that ingests inbound email via Microsoft Graph, researches the company, generates a personalized reply, creates the Outlook draft and tracks responses, with PostgreSQL as the system of record.",
-    outcome: "Inbox-to-drafted-reply with research, untouched by humans.",
-    pipeline: ["Email arrives", "Company researched", "Reply drafted", "Saved to Outlook", "Replies tracked"],
+      "Agent that ingests inbound email via Microsoft Graph, categorizes each message, researches the company, generates a personalized reply and creates the Outlook draft. Leads are assigned round-robin by region and seniority level, stored in PostgreSQL and synced to Odoo, with responses tracked.",
+    outcome: "100+ inbound emails a day categorized, assigned and answered in draft, with Odoo always in sync.",
+    pipeline: ["Email arrives", "Categorized", "Company researched", "Reply drafted in Outlook", "Assigned by region and seniority", "Synced to Odoo"],
   },
   {
     id: "einvoice",
@@ -69,11 +69,11 @@ export const projects: Project[] = [
     index: "04",
     title: "AI Content & SEO Automation Platform",
     stack: ["Python", "Google Workspace APIs", "python-docx", "Prompt Engineering"],
-    problem: "Enterprise content operations: generation is easy, consistent quality and publishing discipline are not.",
+    problem: "Enterprise content operations: generation is easy, ranking content with consistent quality and publishing discipline is not.",
     build:
-      "Prompt-engineered generation gated by deterministic validation, then automated document assembly, Google Drive publishing and Google Sheets synchronization, orchestrated end to end.",
-    outcome: "First-page Google rankings for commercial keywords within 2 months.",
-    pipeline: ["Brief written", "Draft generated", "Quality gate", "DOCX assembled", "Published to Drive"],
+      "Researches a given or trending topic, runs keyword research, and writes to EEAT standards through prompt-engineered generation gated by deterministic validation, then assembles, publishes and tracks everything automatically. Runs on an enterprise website I built that scores 100 for performance.",
+    outcome: "Qualified inbound leads within 30 days and first-page Google rankings for commercial keywords within 2 months.",
+    pipeline: ["Topic and keyword research", "EEAT brief", "Draft generated", "Quality gate", "Assembled and published", "Tracked"],
   },
 ];
 
@@ -115,7 +115,8 @@ export const employment = [
       "Built ETL pipelines that pull PDF and Excel attachments from mailboxes, transform them to validated JSON and load them into PostgreSQL.",
       "Automated ticket extraction and inbound lead routing with N8n, and migrated legacy UiPath workflows to IBM RPA.",
       "Engineered Microsoft Graph + PostgreSQL + Odoo CRM automation for email ingestion, leads and customer sync.",
-      "Owned SEO & content strategy: qualified inbound leads in 30 days, first-page rankings in 2 months.",
+      "Built the company's enterprise website (100 performance score) and owned SEO & content strategy: qualified inbound leads in 30 days, first-page rankings in 2 months.",
+      "Built an email lead agent handling 100+ inbound emails a day: categorization, round-robin assignment by region and seniority, PostgreSQL synced to Odoo.",
       "Shipped SQL-backed Power BI dashboards for operational KPIs.",
     ],
   },

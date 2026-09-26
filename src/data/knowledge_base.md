@@ -58,7 +58,14 @@ Automates inbound email processing, company research, personalized email generat
 ### Automated Multi-Tenant e-Invoice Processing Pipeline (Python, Microsoft Graph API, OAuth 2.0, REST)
 Enterprise ETL platform for invoices, credit notes, and debit notes across multiple tenants, with Malaysian LHDN e-Invoice compliance.
 
+### Enterprise Website (company site, not named publicly)
+Built an enterprise website that scores 100 for performance and ranks well on Google. The blog creation engine below runs on it.
+
+### Email Lead Agent: ingestion, categorization and routing
+Handles 100+ inbound emails every day: ingests email, categorizes each message, and assigns leads round-robin by region and seniority level. Leads are stored in PostgreSQL and reflected in Odoo CRM. Pavan's view: real AI systems are data ingestion, pipelines, categorization and assignment, not just an LLM connected to a chatbot.
+
 ### AI Content Generation & SEO Automation Platform (Python, Google Workspace APIs, python-docx)
+Researches a given or currently trending topic, runs keyword research, and writes content aligned with Google's EEAT guidelines, aiming to rank at the top. Running on the enterprise website above.
 Prompt-engineered content generation gated by deterministic validation, with automated document assembly, Google Drive publishing, and Sheets sync.
 
 ### E-Commerce Customer Churn Prediction

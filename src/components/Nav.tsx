@@ -6,6 +6,7 @@ const NAV_LINKS = [
   { name: "Home", path: "/" },
   { name: "About", path: "/about" },
   { name: "Work", path: "/projects" },
+  { name: "Blog", path: "/blog" },
   { name: "Contact", path: "/contact" },
 ];
 
@@ -59,7 +60,7 @@ export default function Nav() {
             <li key={link.path}>
               <NavLink
                 to={link.path}
-                end
+                end={link.path === "/"}
                 className={({ isActive }) =>
                   `relative block rounded-full px-4 py-2 text-[14px] font-medium transition-colors duration-200 ${
                     isActive ? "text-ink" : "text-mut hover:text-fg"
@@ -121,7 +122,7 @@ export default function Nav() {
                 >
                   <NavLink
                     to={link.path}
-                    end
+                    end={link.path === "/"}
                     className={({ isActive }) =>
                       `block py-1 text-5xl font-semibold tracking-[-0.03em] ${isActive ? "text-fg" : "text-dim"}`
                     }

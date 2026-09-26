@@ -1,6 +1,6 @@
 Generating content with a language model is easy. You can produce a thousand words on almost any topic in a few seconds. Getting that content to rank on Google, bring in the right visitors and turn some of them into enquiries is a different problem entirely, and most AI content efforts fail at it.
 
-I owned SEO and content strategy for a business and built an AI content and SEO automation platform to support it. Within 30 days it was bringing in qualified inbound leads, and within two months the business had first-page Google rankings for commercial keywords. This post explains how the platform works and, more importantly, why the parts around generation matter more than generation itself.
+I owned SEO and content strategy for a business and built an AI content and SEO automation platform to support it. It runs on an enterprise website I also built, one that scores 100 for performance and ranks well. Within 30 days it was bringing in qualified inbound leads, and within two months the business had first-page Google rankings for commercial keywords. This post explains how the platform works and, more importantly, why the parts around generation matter more than generation itself.
 
 ## Why most AI content does not work
 
@@ -10,16 +10,29 @@ The problem is not that a model wrote the text. The problem is that nobody decid
 
 ## The shape of the platform
 
-The platform treats content as a production workflow, not a series of prompts. Each piece goes through the same stages:
+The platform treats content as a production workflow, not a series of prompts. It is running today on the same enterprise website where it proved itself. Each piece goes through the same stages:
 
-1. **Brief.** Every article starts from a brief: the search intent it serves, the audience, the key points it must cover and what the reader should do next.
-2. **Generate.** A prompt-engineered generation step writes a draft from the brief.
-3. **Validate.** Deterministic checks decide whether the draft is good enough to continue.
-4. **Assemble.** The approved content is built into a properly formatted document with python-docx.
-5. **Publish.** The document is published to Google Drive through the Google Workspace APIs.
-6. **Track.** Everything is synchronised with Google Sheets, which acts as the content calendar and the record of what exists, where it is and what state it is in.
+1. **Research.** The engine either takes a topic it is given or finds one that is currently getting attention, gathers information on it, and runs keyword research to decide exactly which searches the article should target.
+2. **Brief.** Every article starts from a brief: the search intent it serves, the audience, the key points it must cover and what the reader should do next.
+3. **Generate.** A prompt-engineered generation step writes a draft from the brief.
+4. **Validate.** Deterministic checks decide whether the draft is good enough to continue.
+5. **Assemble.** The approved content is built into a properly formatted document with python-docx.
+6. **Publish.** The document is published to Google Drive through the Google Workspace APIs.
+7. **Track.** Everything is synchronised with Google Sheets, which acts as the content calendar and the record of what exists, where it is and what state it is in.
 
 On the home page of this site there is a simulated replay of the effect: a rank tracker shows a page climbing from the third page of results onto the first over eight weeks, while articles go live and pass the quality gate. The replay is illustrative, but the outcome it represents, first-page rankings in two months, is real.
+
+## Research: trending topics and keyword data
+
+The engine starts in one of two ways. Either it is handed a topic, or it looks for subjects that are currently getting attention in the business's field. Timely topics matter because searches for them grow quickly and few pages answer them well yet, so a good article can rank early.
+
+Either way, the next step is research: gathering what is actually known about the topic, and running keyword research to find the specific phrases people search for, how competitive they are and what the pages already ranking for them look like. The article is then built to target those phrases deliberately, rather than hoping the right words appear.
+
+## Built for EEAT
+
+Google's quality guidelines describe EEAT: experience, expertise, authoritativeness and trustworthiness. It is not a single ranking switch, but it summarises what search engines try to reward: content written from real experience, by people who know the subject, that can be trusted.
+
+The engine is designed around it. Articles draw on real experience and specifics rather than generic statements, claims have to be supportable, facts cannot be invented, the author and business behind the content are clear, and every page is written to genuinely answer the searcher's question. The validation step described below checks for exactly these things. Content that reads as if it came from someone who has done the work is content that both readers and search engines trust.
 
 ## Choosing what to write about
 
@@ -71,6 +84,20 @@ Once a draft passes validation, the rest of the workflow is pure automation.
 python-docx assembles the content into a clean, consistently formatted document. The Google Drive API publishes it to the right folder. The Google Sheets API updates the content calendar with the article's title, target keyword, status, link and date.
 
 This part is unglamorous but important. Manual publishing is where content operations quietly break down: files end up in the wrong folders, the calendar goes stale, and nobody knows what has actually gone live. Automating it means the record always matches reality.
+
+## One article, start to finish
+
+Here is how a single article moves through the engine.
+
+A subject starts getting attention in the business's field. The research step picks it up, gathers what is known about it, and runs keyword research. It finds a specific phrase with clear commercial intent and modest competition, and notes what the pages currently ranking for it cover and what they miss.
+
+That research becomes a brief: the searcher is a decision-maker comparing options, the article must answer three specific questions the ranking pages handle poorly, it must include concrete examples from real work, and it should end by inviting the reader to get in touch.
+
+Generation writes a draft to that brief. Validation checks it: the required sections are present, the three questions are answered, no statistic appears without a source, length is appropriate and every link is well formed. One check fails because a claim is too vague to support, so the draft goes back and is corrected.
+
+The approved draft is assembled into a formatted document, published, and logged in the content calendar with its target keyword and status. Over the following weeks the article climbs for its target phrase, and visitors who arrive through it land on a page that answers their question and shows them the next step.
+
+No part of that flow depends on someone remembering to do it, and no part of it skips a check because a deadline is close. The same standard applies to the tenth article and the hundredth. That consistency, week after week, is what compounds into rankings.
 
 ## Why it produced results quickly
 

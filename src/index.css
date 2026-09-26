@@ -187,3 +187,34 @@ article[id] {
 @media (prefers-reduced-motion: reduce) {
   .glow-drift { animation: none; }
 }
+
+/* Long-form article typography (blog posts) */
+.prose-blog {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: color-mix(in oklab, var(--color-fg) 86%, transparent);
+}
+.prose-blog > * + * { margin-top: 1.25em; }
+.prose-blog h2 {
+  margin-top: 2.4em;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-fg);
+}
+.prose-blog h3 { margin-top: 1.8em; font-size: 1.3rem; font-weight: 600; color: var(--color-fg); }
+.prose-blog strong { color: var(--color-fg); font-weight: 600; }
+.prose-blog a { color: var(--post-color, var(--color-acc)); text-decoration: underline; }
+.prose-blog ul, .prose-blog ol { padding-left: 1.3em; }
+.prose-blog ul { list-style: disc; }
+.prose-blog ol { list-style: decimal; }
+.prose-blog li + li { margin-top: 0.5em; }
+.prose-blog li::marker { color: var(--post-color, var(--color-acc)); }
+.prose-blog code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: var(--color-panel-light);
+}

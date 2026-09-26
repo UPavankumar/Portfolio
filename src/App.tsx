@@ -11,6 +11,8 @@ import { recordPageVisit } from "./lib/tracker";
 const About = lazy(() => import("./pages/About"));
 const Projects = lazy(() => import("./pages/Projects"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const PAGE_TITLES: Record<string, string> = {
@@ -18,6 +20,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/about": "About | Pavan Kumar",
   "/projects": "Work | Pavan Kumar",
   "/contact": "Contact | Pavan Kumar",
+  "/blog": "Blog | Pavan Kumar",
 };
 
 function ScrollToTop() {
@@ -25,7 +28,7 @@ function ScrollToTop() {
 
   useEffect(() => {
     recordPageVisit(pathname);
-    document.title = PAGE_TITLES[pathname] || "Page not found | Pavan Kumar";
+    if (!pathname.startsWith("/blog/")) document.title = PAGE_TITLES[pathname] || "Page not found | Pavan Kumar";
 
     if (!hash) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -79,6 +82,8 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
