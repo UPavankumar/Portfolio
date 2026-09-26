@@ -1,9 +1,11 @@
 import { useEffect } from "react";
+import { Plus } from "@phosphor-icons/react";
 
 export type QA = { q: string; a: string };
 
-/** Open question-and-answer list (no accordions, everything readable and indexable) with FAQPage structured data. */
-export default function Faq({ title, intro, items, id }: { title: string; intro?: string; items: QA[]; id: string }) {
+/** Collapsible question-and-answer list (max 6) with FAQPage structured data. */
+export default function Faq({ title, intro, items: all, id }: { title: string; intro?: string; items: QA[]; id: string }) {
+  const items = all.slice(0, 6);
   useEffect(() => {
     const ld = document.createElement("script");
     ld.type = "application/ld+json";
@@ -28,14 +30,17 @@ export default function Faq({ title, intro, items, id }: { title: string; intro?
             {intro && <p className="mt-4 text-[16px] leading-relaxed text-mut">{intro}</p>}
           </div>
         </div>
-        <dl className="divide-y divide-line lg:col-span-8">
+        <div className="divide-y divide-line border-y border-line lg:col-span-8">
           {items.map((i) => (
-            <div key={i.q} className="py-7 first:pt-0">
-              <dt className="text-lg font-semibold text-fg">{i.q}</dt>
-              <dd className="mt-2.5 max-w-[44rem] text-[16px] leading-relaxed text-mut">{i.a}</dd>
-            </div>
+            <details key={i.q} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-semibold text-fg [&::-webkit-details-marker]:hidden">
+                {i.q}
+                <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-mut transition-transform duration-200 group-open:rotate-45"><Plus size={14} /></span>
+              </summary>
+              <p className="-mt-1 max-w-[44rem] pb-7 text-[16px] leading-relaxed text-mut">{i.a}</p>
+            </details>
           ))}
-        </dl>
+        </div>
       </div>
     </section>
   );

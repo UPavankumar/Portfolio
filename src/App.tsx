@@ -15,7 +15,7 @@ const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const PAGE_TITLES: Record<string, string> = {
+export const PAGE_TITLES: Record<string, string> = {
   "/": "Pavan Kumar, Business Analyst and AI automation",
   "/about": "About | Pavan Kumar",
   "/projects": "Work | Pavan Kumar",
@@ -50,7 +50,8 @@ function ScrollToTop() {
   return null;
 }
 
-export default function App() {
+/** Everything inside the router, so the browser and the prerender step share it. */
+export function AppShell() {
   useEffect(() => {
     let originalTitle = document.title;
     const handleVisibilityChange = () => {
@@ -67,7 +68,7 @@ export default function App() {
   }, []);
 
   return (
-    <BrowserRouter>
+    <>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -87,6 +88,14 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
     </BrowserRouter>
   );
 }

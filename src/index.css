@@ -218,3 +218,4 @@ article[id] {
   border-radius: 6px;
   background: var(--color-panel-light);
 }
+.prose-blog h2 { scroll-margin-top: 6rem; }
