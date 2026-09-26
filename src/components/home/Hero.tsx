@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, PaperPlaneRight } from "@phosphor-icons/react";
 import { profile } from "../../data/resume";
 import { openAlfred } from "../../lib/alfred";
-import { playClickSound, playHoverSound } from "../../lib/sound";
 import GradientField from "../GradientField";
 import StackRibbon from "./StackRibbon";
 
@@ -64,7 +63,6 @@ function AlfredCard() {
   const [q, setQ] = useState("");
 
   const ask = (question: string) => {
-    playClickSound();
     openAlfred(question);
   };
 
@@ -116,7 +114,6 @@ function AlfredCard() {
               key={s}
               type="button"
               tabIndex={done ? 0 : -1}
-              onMouseEnter={playHoverSound}
               onClick={() => ask(s)}
               className="rounded-full border border-line px-3.5 py-1.5 text-[13px] text-fg/90 transition-colors duration-200 hover:border-acc/60 hover:text-fg active:scale-[0.98]"
             >
@@ -136,7 +133,6 @@ function AlfredCard() {
         />
         <button
           type="submit"
-          onMouseEnter={playHoverSound}
           className="flex items-center gap-2 rounded-full bg-acc px-4 py-2.5 text-sm font-semibold text-ink transition-[background-color,border-color,color,transform] duration-200 hover:bg-fg active:scale-[0.98]"
         >
           Ask Alfred
@@ -198,7 +194,6 @@ export default function Hero() {
           >
             <a
               href="#work"
-              onMouseEnter={playHoverSound}
               className="group inline-flex items-center gap-3 rounded-full bg-fg py-2 pl-5 pr-2 text-[15px] font-semibold text-ink transition-transform duration-200 active:scale-[0.98]"
             >
               See the work
@@ -209,8 +204,6 @@ export default function Hero() {
             <a
               href="/Pavan_Resume.pdf"
               download="Pavan_Kumar_Resume.pdf"
-              onMouseEnter={playHoverSound}
-              onClick={playClickSound}
               className="group inline-flex items-center gap-1.5 text-[15px] font-medium text-fg underline decoration-line underline-offset-[6px] transition-colors hover:decoration-acc"
             >
               Download résumé

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { profile } from "../data/resume";
-import { playHoverSound } from "../lib/sound";
 
 /** Shared footer. The Animus line is an easter egg (it also opens by typing "animus" on the home page). */
 export default function SiteFooter({ onEnterAnimus }: { onEnterAnimus?: () => void }) {
@@ -21,7 +20,6 @@ export default function SiteFooter({ onEnterAnimus }: { onEnterAnimus?: () => vo
           <button
             type="button"
             onClick={onEnterAnimus}
-            onMouseEnter={playHoverSound}
             title="You can also type animus anywhere on this page"
             className="text-left text-dim transition-colors hover:text-[#c1232c]"
           >

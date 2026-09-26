@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "@phosphor-icons/react";
 import { employment, skills } from "../../data/resume";
-import { playClickSound, playHoverSound } from "../../lib/sound";
 
 const TOOLKIT = ["AI", "Enterprise APIs", "Cloud & Data", "Languages"];
 
@@ -24,8 +23,6 @@ export default function Trajectory() {
             </p>
             <Link
               to="/about"
-              onMouseEnter={playHoverSound}
-              onClick={playClickSound}
               className="group mt-7 inline-flex items-center gap-1.5 text-[15px] font-semibold text-fg"
             >
               Read the full story

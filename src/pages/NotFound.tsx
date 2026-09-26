@@ -5,7 +5,6 @@ import { PaperPlaneRight } from "@phosphor-icons/react";
 import Nav from "../components/Nav";
 import FieldBackdrop, { PALETTES } from "../components/FieldBackdrop";
 import { openAlfred } from "../lib/alfred";
-import { playClickSound, playHoverSound } from "../lib/sound";
 
 const ROUTES = [
   { label: "Home", path: "/" },
@@ -21,7 +20,6 @@ export default function NotFound() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!q.trim()) return;
-    playClickSound();
     openAlfred(`I was looking for "${q.trim()}" on Pavan's site. Where can I find it?`);
     setQ("");
   };
@@ -54,7 +52,6 @@ export default function NotFound() {
           />
           <button
             type="submit"
-            onMouseEnter={playHoverSound}
             className="flex items-center gap-2 rounded-full bg-acc px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fg"
           >
             Ask Alfred
@@ -64,7 +61,7 @@ export default function NotFound() {
 
         <nav aria-label="Pages" className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
           {ROUTES.map((r) => (
-            <Link key={r.path} to={r.path} onMouseEnter={playHoverSound} onClick={playClickSound} className="text-mut underline decoration-line underline-offset-4 hover:text-fg hover:decoration-acc">
+            <Link key={r.path} to={r.path} className="text-mut underline decoration-line underline-offset-4 hover:text-fg hover:decoration-acc">
               {r.label}
             </Link>
           ))}

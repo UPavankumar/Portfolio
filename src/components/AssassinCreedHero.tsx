@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { profile } from "../data/resume";
-import { playClickSound, playHoverSound } from "../lib/sound";
 
 interface Particle {
   x: number;
@@ -191,9 +190,7 @@ export default function AssassinCreedHero() {
               <div
                 onMouseEnter={() => {
                   setActiveMenu(idx);
-                  playHoverSound();
                 }}
-                onClick={playClickSound}
                 className={`py-2 px-4 text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-200 cursor-pointer ${
                   isActive
                     ? "bg-white text-black shadow-lg translate-x-2"

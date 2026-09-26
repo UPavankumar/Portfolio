@@ -7,7 +7,6 @@ import FieldBackdrop, { PALETTES } from "../components/FieldBackdrop";
 import { openAlfred } from "../lib/alfred";
 import { profile } from "../data/resume";
 import { formatJourneyForEmail, getVisitorJourneyData } from "../lib/tracker";
-import { playClickSound, playHoverSound, playPopSound } from "../lib/sound";
 
 export default function Contact() {
   const [copiedType, setCopiedType] = useState<string | null>(null);
@@ -22,7 +21,6 @@ export default function Contact() {
   const copyToClipboard = (text: string, type: string) => {
     navigator.clipboard.writeText(text);
     setCopiedType(type);
-    playPopSound();
     setTimeout(() => setCopiedType(null), 2500);
   };
 
@@ -49,7 +47,6 @@ export default function Contact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-    playClickSound();
     setStatus("submitting");
 
     const journeyData = getVisitorJourneyData();
@@ -72,7 +69,6 @@ export default function Contact() {
         });
         setStatus("success");
         setFormData({ name: "", email: "", subject: "", message: "" });
-        playPopSound();
         return;
       } catch (err) {
         console.error("Webhook submission failed, falling back to mailto", err);
@@ -88,7 +84,6 @@ export default function Contact() {
     )}`;
     window.location.href = mailtoLink;
     setStatus("success");
-    playPopSound();
   };
 
   return (
@@ -128,9 +123,7 @@ export default function Contact() {
               Quick question?{" "}
               <button
                 type="button"
-                onMouseEnter={playHoverSound}
                 onClick={() => {
-                  playClickSound();
                   openAlfred();
                 }}
                 className="font-medium text-acc transition-colors hover:text-fg"
@@ -221,7 +214,6 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={status === "submitting"}
-                    onMouseEnter={playHoverSound}
                     className="inline-flex items-center gap-2.5 rounded-full bg-acc px-6 py-3.5 text-[15px] font-semibold text-ink transition-[background-color,border-color,color,transform] duration-200 hover:bg-fg active:scale-[0.98] disabled:opacity-60"
                   >
                     {status === "submitting" ? "Sending…" : "Send message"}
@@ -273,7 +265,6 @@ function Channel({ label, value, href, external, children }: { label: string; va
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noreferrer" : undefined}
-        onMouseEnter={playHoverSound}
         className="group flex min-w-0 flex-1 items-center gap-1.5 text-[15px] text-fg hover:text-acc sm:text-[16px]"
       >
         <span className="min-w-0 break-all">{value}</span>

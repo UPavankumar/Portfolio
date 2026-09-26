@@ -4,7 +4,6 @@ import Home from "./pages/Home";
 import Preloader from "./components/Preloader";
 import PageTransitionLoader from "./components/PageTransitionLoader";
 import CustomCursor from "./components/CustomCursor";
-import SoundToggle from "./components/SoundToggle";
 import AskPortfolio from "./components/AskPortfolio";
 import { recordPageVisit } from "./lib/tracker";
 
@@ -71,7 +70,6 @@ export default function App() {
       </a>
       <ScrollToTop />
       <CustomCursor />
-      <SoundToggle />
       <Preloader />
       <PageTransitionLoader />
       <AskPortfolio />

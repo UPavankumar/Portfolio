@@ -8,7 +8,6 @@ import { SHORT } from "../components/home/WorkShowcase";
 import { PROJECT_COLOR } from "../data/colors";
 import ProjectCover from "../components/ProjectCover";
 import { openAlfred } from "../lib/alfred";
-import { playClickSound, playHoverSound } from "../lib/sound";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -42,7 +41,6 @@ export default function Projects() {
               <a
                 key={p.id}
                 href={`#${p.id}`}
-                onMouseEnter={playHoverSound}
                 className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-[14px] text-mut transition-colors hover:border-mut hover:text-fg"
               >
                 <span className="size-2 rounded-full" style={{ background: PROJECT_COLOR[p.id] }} />
@@ -86,9 +84,7 @@ export default function Projects() {
 
                 <button
                   type="button"
-                  onMouseEnter={playHoverSound}
                   onClick={() => {
-                    playClickSound();
                     openAlfred(`How does ${p.title} work, and what was Pavan's part in it?`);
                   }}
                   className="mt-8 text-[15px] font-medium transition-colors hover:text-fg"

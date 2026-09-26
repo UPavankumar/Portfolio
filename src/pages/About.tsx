@@ -5,7 +5,6 @@ import Nav from "../components/Nav";
 import SiteFooter from "../components/SiteFooter";
 import FieldBackdrop, { PALETTES } from "../components/FieldBackdrop";
 import { certifications, education, employment, profile, skills } from "../data/resume";
-import { playClickSound, playHoverSound } from "../lib/sound";
 
 const FOCUS = [
   {
@@ -53,8 +52,6 @@ export default function About() {
               <a
                 href="/Pavan_Resume.pdf"
                 download="Pavan_Kumar_Resume.pdf"
-                onMouseEnter={playHoverSound}
-                onClick={playClickSound}
                 className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-3 text-[15px] font-semibold text-ink transition-transform duration-200 active:scale-[0.98]"
               >
                 <DownloadSimple size={17} weight="bold" aria-hidden />
@@ -62,8 +59,6 @@ export default function About() {
               </a>
               <Link
                 to="/contact"
-                onMouseEnter={playHoverSound}
-                onClick={playClickSound}
                 className="inline-flex items-center rounded-full border border-line px-5 py-3 text-[15px] font-medium text-fg transition-colors hover:border-mut"
               >
                 Contact

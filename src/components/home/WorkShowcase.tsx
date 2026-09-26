@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "@phosphor-icons/react";
 import { projects } from "../../data/resume";
 import { openAlfred } from "../../lib/alfred";
-import { playClickSound, playHoverSound } from "../../lib/sound";
 import LiveDemo from "./demos/LiveDemo";
 import ProjectCover from "../ProjectCover";
 import { PROJECT_COLOR } from "../../data/colors";
@@ -37,8 +36,6 @@ function ProjectStory({ index, isActive }: { index: number; isActive: boolean })
       <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
         <Link
           to={`/projects#${p.id}`}
-          onMouseEnter={playHoverSound}
-          onClick={playClickSound}
           className="group inline-flex items-center gap-1.5 font-semibold text-fg"
         >
           Read the case study
@@ -46,9 +43,7 @@ function ProjectStory({ index, isActive }: { index: number; isActive: boolean })
         </Link>
         <button
           type="button"
-          onMouseEnter={playHoverSound}
           onClick={() => {
-            playClickSound();
             openAlfred(`How does ${p.title} work, and what was Pavan's part in it?`);
           }}
           className="font-medium transition-colors hover:text-fg"
@@ -158,7 +153,6 @@ export default function WorkShowcase() {
                   <a
                     key={pr.id}
                     href={`#work-${pr.id}`}
-                    onMouseEnter={playHoverSound}
                     aria-current={i === active ? "true" : undefined}
                     className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 ${
                       i === active ? "bg-panel-light text-fg" : "text-dim hover:text-fg"

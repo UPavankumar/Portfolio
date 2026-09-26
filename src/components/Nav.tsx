@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { playClickSound, playHoverSound } from "../lib/sound";
 
 const NAV_LINKS = [
   { name: "Home", path: "/" },
@@ -47,9 +46,7 @@ export default function Nav() {
       >
         <Link
           to="/"
-          onMouseEnter={playHoverSound}
           onClick={() => {
-            playClickSound();
             if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           className="mr-2 text-[15px] font-semibold tracking-[-0.01em] text-fg lg:mr-4"
@@ -63,8 +60,6 @@ export default function Nav() {
               <NavLink
                 to={link.path}
                 end
-                onMouseEnter={playHoverSound}
-                onClick={playClickSound}
                 className={({ isActive }) =>
                   `relative block rounded-full px-4 py-2 text-[14px] font-medium transition-colors duration-200 ${
                     isActive ? "text-ink" : "text-mut hover:text-fg"
@@ -87,7 +82,6 @@ export default function Nav() {
         <button
           type="button"
           onClick={() => {
-            playClickSound();
             setOpen((o) => !o);
           }}
           aria-expanded={open}
@@ -128,7 +122,6 @@ export default function Nav() {
                   <NavLink
                     to={link.path}
                     end
-                    onClick={playClickSound}
                     className={({ isActive }) =>
                       `block py-1 text-5xl font-semibold tracking-[-0.03em] ${isActive ? "text-fg" : "text-dim"}`
                     }

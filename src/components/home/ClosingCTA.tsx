@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ChatCircleDots, Check, Copy } from "@phosphor-icons/react";
 import { profile } from "../../data/resume";
 import { openAlfred } from "../../lib/alfred";
-import { playClickSound, playHoverSound } from "../../lib/sound";
 import SiteFooter from "../SiteFooter";
 import GradientField from "../GradientField";
 
@@ -12,7 +11,6 @@ export default function ClosingCTA({ onEnterAnimus }: { onEnterAnimus?: () => vo
   const [copied, setCopied] = useState(false);
 
   const copyEmail = async () => {
-    playClickSound();
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopied(true);
@@ -40,9 +38,7 @@ export default function ClosingCTA({ onEnterAnimus }: { onEnterAnimus?: () => vo
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onMouseEnter={playHoverSound}
               onClick={() => {
-                playClickSound();
                 openAlfred();
               }}
               className="inline-flex items-center gap-2.5 rounded-full bg-acc px-6 py-3.5 text-[15px] font-semibold text-ink transition-[background-color,border-color,color,transform] duration-200 hover:bg-fg active:scale-[0.98]"
@@ -52,7 +48,6 @@ export default function ClosingCTA({ onEnterAnimus }: { onEnterAnimus?: () => vo
             </button>
             <button
               type="button"
-              onMouseEnter={playHoverSound}
               onClick={copyEmail}
               aria-live="polite"
               className="inline-flex items-center gap-2.5 rounded-full border border-fg/20 bg-ink/50 px-6 py-3.5 text-[15px] font-medium text-fg transition-colors duration-200 hover:border-mut active:scale-[0.98]"
