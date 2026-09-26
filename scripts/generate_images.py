@@ -8,6 +8,9 @@ Run from the repo root:
 
 Images are saved to public/images/<name>.jpg and the site picks them up
 automatically. Anything missing falls back to a CSS gradient.
+
+Prefer your own art? Drop any JPG into public/images with the same name
+(for example a Freepik download saved as public/images/hero.jpg).
 """
 import sys
 import time
@@ -18,8 +21,10 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / "public" / "images"
 
 STYLE = (
-    "abstract 3D render, vibrant saturated colours, glossy liquid glass and silk ribbons, "
-    "dark deep navy background, cinematic lighting, soft depth of field, no text, no letters, no logo"
+    "abstract 3D render, octane render, ultra detailed, 8k, sharp focus, crisp clean edges, "
+    "vibrant saturated colours, glossy liquid glass and silk ribbons, dark deep navy background, "
+    "cinematic studio lighting, high dynamic range, award winning digital art, "
+    "no text, no letters, no logo, no watermark, no blur, no noise"
 )
 
 IMAGES = {
@@ -37,12 +42,26 @@ IMAGES = {
 }
 
 
+def jpeg_size(data: bytes) -> tuple[int, int]:
+    """Read width/height from a JPEG header without extra libraries."""
+    i = 2
+    while i < len(data) - 9:
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+        i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    return 0, 0
+
+
 def generate(name: str, subject: str, width: int, height: int) -> bool:
     prompt = f"{subject}, {STYLE}"
     url = (
         "https://image.pollinations.ai/prompt/"
         + urllib.parse.quote(prompt)
-        + f"?width={width}&height={height}&nologo=true&model=flux&seed={int(time.time())}"
+        + f"?width={width}&height={height}&nologo=true&enhance=true&private=true&model=flux&seed={int(time.time())}"
     )
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     target = OUT / f"{name}.jpg"
@@ -53,7 +72,9 @@ def generate(name: str, subject: str, width: int, height: int) -> bool:
         if len(data) < 10_000:
             raise ValueError(f"response too small ({len(data)} bytes)")
         target.write_bytes(data)
-        print(f" saved ({len(data) // 1024} KB)")
+        w, h = jpeg_size(data)
+        note = "" if w >= width * 0.9 else "  <- service returned it smaller than asked; try again later"
+        print(f" saved {w}x{h}, {len(data) // 1024} KB{note}")
         return True
     except Exception as e:  # network errors, timeouts, rate limits
         print(f" failed: {e}")
