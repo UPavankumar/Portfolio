@@ -31,7 +31,7 @@ export default function About() {
       <Nav />
       <main id="main" className="w-full overflow-x-clip">
         <section className="relative isolate overflow-hidden">
-        <FieldBackdrop palette={PALETTES.about} image="about" />
+        <FieldBackdrop palette={PALETTES.about} seed={3.1} />
         <div className="mx-auto max-w-[80rem] px-4 pb-24 pt-36 sm:px-6 sm:pt-44 md:px-10">
           <motion.h1
             initial={{ opacity: 0, y: 24 }}

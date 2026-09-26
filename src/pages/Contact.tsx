@@ -91,7 +91,7 @@ export default function Contact() {
       <Nav />
       <main id="main" className="relative isolate w-full overflow-hidden">
         <div className="absolute inset-x-0 top-0 -z-10 h-[44rem]">
-          <FieldBackdrop palette={PALETTES.contact} image="contact" />
+          <FieldBackdrop palette={PALETTES.contact} seed={9.2} />
         </div>
         <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-14 px-4 pb-24 pt-36 sm:px-6 sm:pt-44 md:px-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
