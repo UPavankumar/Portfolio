@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PROJECT_COLOR } from "../data/colors";
 
 /**
- * Generated cover art for a project (public/images/<id>.jpg, see tools/generate_images.py).
+ * Generated cover art for a project (public/images/<id>.jpg, see scripts/generate_images.py).
  * Until the image exists it falls back to the project's colour bar.
  */
 export default function ProjectCover({ id, className = "" }: { id: string; className?: string }) {
