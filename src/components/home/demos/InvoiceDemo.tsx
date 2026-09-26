@@ -22,7 +22,7 @@ function Hl({ on, done, children }: { on: boolean; done: boolean; children: Reac
   return (
     <span
       className={`rounded px-0.5 transition-[background-color,border-color,color,transform,opacity] duration-300 ${
-        on ? "bg-[#bfe0f5] ring-2 ring-acc-deep" : done ? "bg-[#dcebf5]" : ""
+        on ? "bg-acc/45 ring-2 ring-acc" : done ? "bg-acc/25" : ""
       }`}
     >
       {children}

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { PaperPlaneRight } from "@phosphor-icons/react";
 import Nav from "../components/Nav";
+import FieldBackdrop, { PALETTES } from "../components/FieldBackdrop";
 import { openAlfred } from "../lib/alfred";
 import { playClickSound, playHoverSound } from "../lib/sound";
 
@@ -28,6 +29,8 @@ export default function NotFound() {
   return (
     <MotionConfig reducedMotion="user">
       <Nav />
+      <div className="relative isolate overflow-hidden">
+      <FieldBackdrop palette={PALETTES.lost} seed={1.9} />
       <main id="main" className="mx-auto flex min-h-[100dvh] max-w-[80rem] flex-col justify-center px-4 py-32 sm:px-6 md:px-10">
         <p className="text-[15px] tabular-nums text-dim">404</p>
         <h1 className="mt-3 max-w-[40rem] text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] text-fg sm:text-6xl">
@@ -67,6 +70,7 @@ export default function NotFound() {
           ))}
         </nav>
       </main>
+      </div>
     </MotionConfig>
   );
 }

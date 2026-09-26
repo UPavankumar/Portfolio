@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ComponentType } from "react";
 import { useInView } from "framer-motion";
 import { DemoControls } from "../hooks";
+import { PROJECT_COLOR } from "../../../data/colors";
 import VoiceDemo from "./VoiceDemo";
 import InboxDemo from "./InboxDemo";
 import InvoiceDemo from "./InvoiceDemo";
@@ -17,7 +18,7 @@ export const DEMOS: Record<string, ComponentType<{ active: boolean }>> = {
  * Mounts a project's replay. It only plays while on screen and not paused;
  * the pause button in the demo's frame reads the shared DemoControls context.
  */
-export default function LiveDemo({ id, className = "" }: { id: string; className?: string }) {
+export default function LiveDemo({ id, className = "", enabled = true }: { id: string; className?: string; enabled?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { margin: "-15% 0px -15% 0px" });
   const [paused, setPaused] = useState(false);
@@ -26,9 +27,9 @@ export default function LiveDemo({ id, className = "" }: { id: string; className
   if (!Demo) return null;
 
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} className={className} style={{ "--color-acc": PROJECT_COLOR[id] } as React.CSSProperties}>
       <DemoControls.Provider value={controls}>
-        <Demo active={inView && !paused} />
+        <Demo active={enabled && inView && !paused} />
       </DemoControls.Provider>
     </div>
   );

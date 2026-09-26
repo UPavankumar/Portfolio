@@ -89,9 +89,9 @@ export default function SerpDemo({ active }: { active: boolean }) {
               {[10, 20].map((r) => (
                 <line key={r} x1="0" x2={W} y1={y(r) + 4} y2={y(r) + 4} stroke="#25282d" strokeDasharray="3 4" />
               ))}
-              <polyline points={pts} fill="none" stroke="#5fb3e8" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-              <circle cx={x(step)} cy={y(rank)} r="4" fill="#5fb3e8" />
-              <circle cx={x(step)} cy={y(rank)} r="8" fill="#5fb3e8" opacity="0.25" />
+              <polyline points={pts} fill="none" stroke="var(--color-acc)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+              <circle cx={x(step)} cy={y(rank)} r="4" fill="var(--color-acc)" />
+              <circle cx={x(step)} cy={y(rank)} r="8" fill="var(--color-acc)" opacity="0.25" />
             </svg>
           </div>
           <div className="grid grid-cols-2 gap-2">

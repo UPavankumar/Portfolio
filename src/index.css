@@ -17,6 +17,10 @@
   --color-ok: #6ccb9a;
   --color-warn: #e8b85f;
   --color-err: #ef7f7f;
+  --color-violet: #a78bfa;
+  --color-pink: #f472b6;
+  --color-emerald: #34d399;
+  --color-orange: #fb923c;
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
@@ -158,4 +162,28 @@ article[id] {
   [contenteditable="true"] {
     cursor: text !important;
   }
+}
+
+/* Stack ribbon under the hero */
+@keyframes ribbon {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ribbon {
+  animation: ribbon 38s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribbon { animation: none; }
+}
+
+/* Slow breathing glow behind the sticky replay */
+@keyframes glow-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+}
+.glow-drift {
+  animation: glow-drift 9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow-drift { animation: none; }
 }

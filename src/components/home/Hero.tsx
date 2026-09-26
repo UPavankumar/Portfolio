@@ -5,6 +5,8 @@ import { ArrowRight, ArrowUpRight, PaperPlaneRight } from "@phosphor-icons/react
 import { profile } from "../../data/resume";
 import { openAlfred } from "../../lib/alfred";
 import { playClickSound, playHoverSound } from "../../lib/sound";
+import GradientField from "../GradientField";
+import StackRibbon from "./StackRibbon";
 
 const GREETING = [
   "Good day. I'm Alfred, Pavan's assistant.",
@@ -131,12 +133,15 @@ function AlfredCard() {
 
 export default function Hero() {
   return (
-    <section className="relative isolate">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem] bg-[radial-gradient(60%_50%_at_75%_30%,rgba(47,127,181,0.16),transparent_70%)]"
-      />
-      <div className="mx-auto grid min-h-[100dvh] max-w-[80rem] grid-cols-1 items-center gap-12 px-4 pb-20 pt-28 sm:px-6 md:px-10 lg:grid-cols-12 lg:gap-10 lg:pt-24">
+    <section className="relative isolate overflow-hidden">
+      {/* Live colour field, darkened behind the text column so copy stays readable */}
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <GradientField />
+        <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(14,15,17,0.88)_0%,rgba(14,15,17,0.6)_40%,rgba(14,15,17,0)_72%)]" />
+        <div className="absolute inset-0 bg-ink/45 lg:hidden" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-ink to-transparent" />
+      </div>
+      <div className="mx-auto grid min-h-[calc(100dvh-4.5rem)] max-w-[80rem] grid-cols-1 items-center gap-12 px-4 pb-16 pt-28 sm:px-6 md:px-10 lg:grid-cols-12 lg:gap-10 lg:pt-24">
         <div className="lg:col-span-7">
           <motion.p
             initial={{ opacity: 0 }}
@@ -212,6 +217,7 @@ export default function Hero() {
           </p>
         </motion.div>
       </div>
+      <StackRibbon />
     </section>
   );
 }

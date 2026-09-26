@@ -3,6 +3,7 @@ import { MotionConfig, motion } from "framer-motion";
 import { DownloadSimple } from "@phosphor-icons/react";
 import Nav from "../components/Nav";
 import SiteFooter from "../components/SiteFooter";
+import FieldBackdrop, { PALETTES } from "../components/FieldBackdrop";
 import { certifications, education, employment, profile, skills } from "../data/resume";
 import { playClickSound, playHoverSound } from "../lib/sound";
 
@@ -30,7 +31,9 @@ export default function About() {
     <MotionConfig reducedMotion="user">
       <Nav />
       <main id="main" className="w-full overflow-x-clip">
-        <section className="mx-auto max-w-[80rem] px-4 pb-24 pt-36 sm:px-6 sm:pt-44 md:px-10">
+        <section className="relative isolate overflow-hidden">
+        <FieldBackdrop palette={PALETTES.about} seed={3.1} />
+        <div className="mx-auto max-w-[80rem] px-4 pb-24 pt-36 sm:px-6 sm:pt-44 md:px-10">
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -67,6 +70,7 @@ export default function About() {
               </Link>
             </div>
           </motion.div>
+        </div>
         </section>
 
         <section className="border-t border-line">
