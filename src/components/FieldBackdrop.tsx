@@ -30,7 +30,7 @@ export default function FieldBackdrop({ palette, image }: { palette: readonly st
           src={`/images/${image}.jpg`}
           alt=""
           onError={() => setHasImage(false)}
-          className="kenburns absolute inset-0 h-full w-full object-cover blur-[2px] saturate-[1.15]"
+          className="kenburns absolute inset-0 h-full w-full object-cover"
           decoding="async"
         />
       )}
