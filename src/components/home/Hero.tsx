@@ -111,6 +111,7 @@ function AlfredCard() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          name="alfred-question"
           aria-label="Your question for Alfred"
           placeholder="Ask about Pavan's work…"
           className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-fg outline-none placeholder:text-dim"
@@ -140,7 +141,7 @@ export default function Hero() {
       <div className="mx-auto grid min-h-[calc(100dvh-4.5rem)] max-w-[80rem] grid-cols-1 items-center gap-12 px-4 pb-16 pt-28 sm:px-6 md:px-10 lg:grid-cols-12 lg:gap-10 lg:pt-24">
         <div className="lg:col-span-7">
           <motion.p
-            initial={{ opacity: 0 }}
+            initial={{ y: 8 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
             className="flex items-center gap-2 text-[15px] text-mut"
@@ -152,7 +153,7 @@ export default function Hero() {
           </motion.p>
 
           <motion.h1
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease, delay: 0.05 }}
             className="mt-6 max-w-[42rem] text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] text-fg sm:text-6xl lg:text-[4rem]"
@@ -161,7 +162,7 @@ export default function Hero() {
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease, delay: 0.2 }}
             className="mt-6 max-w-[34rem] text-lg leading-relaxed text-mut"
@@ -170,7 +171,7 @@ export default function Hero() {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={{ y: 8 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.35 }}
             className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
@@ -196,7 +197,7 @@ export default function Hero() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease, delay: 0.3 }}
           className="lg:col-span-5"

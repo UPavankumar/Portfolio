@@ -393,6 +393,7 @@ export default function AskPortfolio() {
                   ref={inputRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  name="alfred-message"
                   aria-label="Your message to Alfred"
                   placeholder={userName ? `Your message, ${userName}…` : "Your message to Alfred…"}
                   disabled={busy}

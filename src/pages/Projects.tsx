@@ -20,7 +20,7 @@ export default function Projects() {
         <FieldBackdrop palette={PALETTES.work} seed={5.7} />
         <div className="mx-auto max-w-[80rem] px-4 pb-20 pt-36 sm:px-6 sm:pt-44 md:px-10">
           <motion.h1
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease }}
             className="max-w-[52rem] text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] text-fg sm:text-6xl lg:text-7xl"
@@ -28,7 +28,7 @@ export default function Projects() {
             Four systems that do the work so people don't have to.
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease, delay: 0.15 }}
             className="mt-7 max-w-[38rem] text-lg leading-relaxed text-mut"

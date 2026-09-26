@@ -3,8 +3,8 @@ import { useEffect, useRef } from "react";
 /**
  * A flowing multi-colour field rendered with a small WebGL fragment shader.
  * Domain-warped noise mixes five brand colours; the pointer pulls the flow.
- * Renders at reduced resolution, pauses off screen, and draws a single still
- * frame under reduced motion. Falls back to a CSS gradient without WebGL.
+ * Renders at reduced resolution, pauses off screen, and keeps a
+ * slow drift under reduced motion. Falls back to a CSS gradient without WebGL.
  */
 
 const VERT = `
@@ -137,7 +137,8 @@ export default function GradientField({
     const draw = (now: number) => {
       mouse.x += (mouse.tx - mouse.x) * 0.04;
       mouse.y += (mouse.ty - mouse.y) * 0.04;
-      gl.uniform1f(uTime, reduce ? 12 : (now - start) / 1000);
+      // under reduced motion the field still drifts, just very slowly (no pointer pull)
+      gl.uniform1f(uTime, 12 + ((now - start) / 1000) * (reduce ? 0.35 : 1));
       gl.uniform2f(uMouse, mouse.x, mouse.y);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
@@ -154,20 +155,14 @@ export default function GradientField({
       mouse.ty = 1 - (e.clientY - r.top) / r.height;
     };
 
-    const ro = new ResizeObserver(() => {
-      resize();
-      if (reduce) draw(0);
-    });
+    const ro = new ResizeObserver(resize);
     ro.observe(canvas);
     const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
     io.observe(canvas);
     resize();
 
-    if (reduce) draw(0);
-    else {
-      window.addEventListener("pointermove", onMove, { passive: true });
-      raf = requestAnimationFrame(loop);
-    }
+    if (!reduce) window.addEventListener("pointermove", onMove, { passive: true });
+    raf = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(raf);

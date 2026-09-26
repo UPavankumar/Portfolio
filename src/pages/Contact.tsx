@@ -98,7 +98,7 @@ export default function Contact() {
         <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-14 px-4 pb-24 pt-36 sm:px-6 sm:pt-44 md:px-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <motion.h1
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
               className="text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.035em] text-fg sm:text-6xl"

@@ -46,6 +46,7 @@ export default function NotFound() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            name="search"
             aria-label="What were you looking for?"
             placeholder="What were you looking for…"
             className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-fg outline-none placeholder:text-dim"

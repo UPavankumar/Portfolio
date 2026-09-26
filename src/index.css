@@ -11,7 +11,7 @@
   --color-line: #25282d;
   --color-fg: #ecedee;
   --color-mut: #9ba1a8;
-  --color-dim: #6b7178;
+  --color-dim: #8c929a;
   --color-acc: #5fb3e8;
   --color-acc-deep: #2f7fb5;
   --color-ok: #6ccb9a;
@@ -173,7 +173,7 @@ article[id] {
   animation: ribbon 38s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ribbon { animation: none; }
+  .ribbon { animation-duration: 90s; }
 }
 
 /* Slow breathing glow behind the sticky replay */
@@ -185,7 +185,7 @@ article[id] {
   animation: glow-drift 9s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .glow-drift { animation: none; }
+  .glow-drift { animation-duration: 20s; }
 }
 
 /* Long-form article typography (blog posts) */
