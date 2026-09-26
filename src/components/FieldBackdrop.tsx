@@ -10,7 +10,7 @@ export const PALETTES = {
 
 /**
  * Colourful page-header backdrop: a CSS gradient in the page palette, with the
- * generated artwork (public/images/<image>.jpg, see scripts/generate_images.py)
+ * generated artwork (public/images/<image>.jpg, see tools/generate_images.py)
  * drifting on top. No WebGL, so it costs next to nothing. Darkened behind copy.
  */
 export default function FieldBackdrop({ palette, image }: { palette: readonly string[]; image?: string }) {
