@@ -1,97 +1,153 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Graphite surfaces, one signal-blue accent, Geist throughout.
+ * Token names are shared by every page and the global chrome.
+ */
 @theme {
-  --color-ink: #09090b;
-  --color-panel: #18181b;
-  --color-panel-light: #27272a;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-fg: #fafafa;
-  --color-mut: #a1a1aa;
-  --color-acc: #38bdf8;
-  --color-acc-neon: #00f0ff;
-  --color-acc-emerald: #10b981;
-  --color-acc-violet: #8b5cf6;
-  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-ink: #0e0f11;
+  --color-panel: #16181b;
+  --color-panel-light: #1d2024;
+  --color-line: #25282d;
+  --color-fg: #ecedee;
+  --color-mut: #9ba1a8;
+  --color-dim: #6b7178;
+  --color-acc: #5fb3e8;
+  --color-acc-deep: #2f7fb5;
+  --color-ok: #6ccb9a;
+  --color-warn: #e8b85f;
+  --color-err: #ef7f7f;
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: #09090b;
-  color: #fafafa;
+  background-color: var(--color-ink);
+  color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-/* Custom Scrollbar */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Browser surfaces carry the palette too */
+::selection {
+  background: var(--color-acc);
+  color: var(--color-ink);
+}
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: var(--color-ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
-  border-radius: 3px;
+  background: var(--color-line);
+  border-radius: 8px;
+  border: 2px solid var(--color-ink);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #38bdf8;
+  background: var(--color-dim);
 }
-
-/* Avant-Garde Kinetic Gradient Text */
-.kinetic-gradient {
-  background: linear-gradient(135deg, #ffffff 0%, #38bdf8 30%, #818cf8 70%, #ec4899 100%);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: kinetic-flow 10s ease infinite;
+input,
+textarea {
+  caret-color: var(--color-acc);
 }
-
-@keyframes kinetic-flow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+:focus-visible {
+  outline: 2px solid var(--color-acc);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
-
-/* Glassmorphism Cards */
-.cyber-card {
-  background: rgba(24, 24, 27, 0.75);
-  border: 1px solid rgba(39, 39, 42, 0.8);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.cyber-card:hover {
-  border-color: rgba(56, 189, 248, 0.5);
-  box-shadow: 0 0 40px -5px rgba(56, 189, 248, 0.25);
-  transform: translateY(-4px) scale(1.005);
-}
-
-/* Background Grid overlay */
-.dotgrid {
-  background-image: radial-gradient(circle, #3f3f46 1.2px, transparent 1.2px);
-  background-size: 36px 36px;
-  mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 50%, transparent 100%);
-}
-
-::selection {
-  background: #38bdf8;
-  color: #09090b;
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
 }
 
 section[id],
 footer[id],
-header[id] {
-  scroll-margin-top: 4.5rem;
+header[id],
+article[id] {
+  scroll-margin-top: 6rem;
 }
 
+/* Skip link for keyboard users */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100001;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--color-fg);
+  color: var(--color-ink);
+  font-weight: 600;
+  transition: top 0.2s var(--ease-out-expo);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Blinking caret used by streaming text */
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+.caret {
+  animation: caret-blink 1s step-end infinite;
+}
+
+/* Voice waveform bars (Aria demo) */
+@keyframes wave-bar {
+  from { transform: scaleY(0.12); }
+  to { transform: scaleY(1); }
+}
+.wave-bar {
+  animation: wave-bar 0.7s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+/* Document scan beam (e-Invoice demo) */
+@keyframes scan-beam {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(900%); }
+}
+
+/* Paused demos freeze their CSS loops too */
+[data-paused="true"] .wave-bar,
+[data-paused="true"] .caret,
+[data-paused="true"] [data-scan] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .caret { animation: none; }
+  .wave-bar { animation: none; transform: scaleY(0.5); }
+  [data-scan] { display: none; }
+}
+
+/* The custom cursor replaces the pointer on fine-pointer devices */
 @media (hover: hover) and (pointer: fine) {
   *:not(input):not(textarea):not(select):not([contenteditable="true"]) {
     cursor: none !important;

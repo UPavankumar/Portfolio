@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ask, extractName, type ChatMsg } from "../lib/ask";
 import { getVisitorJourneyData } from "../lib/tracker";
+import { ALFRED_EVENT } from "../lib/alfred";
+import { PaperPlaneRight, Plus, X } from "@phosphor-icons/react";
 
 const WEBHOOK_URL = import.meta.env.VITE_WEBHOOK_URL as string | undefined;
 
@@ -123,7 +125,7 @@ const SUGGESTIONS = [
 ];
 
 const GREETING =
-  "Good day! I'm Alfred, Mr. Pavan Kumar's personal assistant. May I have the pleasure of knowing your name?";
+  "Good day. I'm Alfred, Mr. Pavan Kumar's personal assistant. May I have the pleasure of knowing your name?";
 
 export default function AskPortfolio() {
   const [open, setOpen] = useState(false);
@@ -257,31 +259,41 @@ export default function AskPortfolio() {
     }
   }
 
+  // Let any page open Alfred (optionally with a question already asked) via openAlfred()
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const question = (e as CustomEvent<{ question?: string }>).detail?.question;
+      setOpen(true);
+      if (question) setTimeout(() => sendRef.current(question), 250);
+    };
+    window.addEventListener(ALFRED_EVENT, onOpen);
+    return () => window.removeEventListener(ALFRED_EVENT, onOpen);
+  }, []);
+
   return (
     <>
       {/* Launcher button */}
       <AnimatePresence>
         {!open && (
           <motion.button
+            type="button"
             onClick={() => setOpen(true)}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.95 }}
-            className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-[9995] flex items-center gap-2 rounded-full bg-acc px-4 py-2.5 sm:px-5 sm:py-3 font-mono text-xs sm:text-sm font-bold text-ink shadow-[0_10px_30px_rgba(56,189,248,0.35)] cursor-pointer hover:bg-white transition-all"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            whileTap={{ scale: 0.97 }}
+            className="fixed bottom-5 right-5 z-[9995] flex items-center gap-2.5 rounded-full bg-acc py-2 pl-2 pr-5 text-[15px] font-semibold text-ink shadow-[0_16px_40px_-12px_rgba(47,127,181,0.7)] transition-colors duration-200 hover:bg-fg"
             aria-expanded={open}
           >
-            <span>ask alfred</span>
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-ink/60" />
-              <span className="relative inline-flex size-2 rounded-full bg-ink" />
-            </span>
+            <span className="grid size-8 place-items-center rounded-full bg-ink/15 text-sm font-semibold">A</span>
+            Ask Alfred
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Chat panel & Mobile Backdrop */}
+      {/* Chat panel & mobile backdrop */}
       <AnimatePresence>
         {open && (
           <>
@@ -290,143 +302,112 @@ export default function AskPortfolio() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => { triggerLeadCapture(); setOpen(false); }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99998] sm:hidden pointer-events-auto"
+              className="pointer-events-auto fixed inset-0 z-[99998] bg-ink/70 backdrop-blur-sm sm:hidden"
             />
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              initial={{ opacity: 0, y: 16, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.97 }}
-              transition={{ duration: 0.2 }}
-              className="fixed right-3.5 left-3.5 sm:left-auto sm:right-6 bottom-3.5 sm:bottom-6 z-[99999] flex h-[30rem] max-h-[82svh] sm:w-96 flex-col overflow-hidden rounded-3xl border border-line bg-panel/95 backdrop-blur-2xl shadow-2xl"
+              exit={{ opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.15 } }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed bottom-3 left-3 right-3 z-[99999] flex h-[34rem] max-h-[85svh] origin-bottom-right flex-col overflow-hidden rounded-[1.25rem] border border-line bg-panel shadow-[0_40px_100px_-30px_rgba(3,10,20,0.95)] sm:bottom-5 sm:left-auto sm:right-5 sm:w-[25rem]"
               role="dialog"
-              aria-label="Alfred, the portfolio assistant"
+              aria-label="Chat with Alfred, Pavan's assistant"
             >
-            {/* Header */}
-            <div className="flex items-center justify-between gap-2 border-b border-line py-2 pr-2 pl-4">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="truncate font-mono text-[11px] tracking-widest text-mut">
-                  ALFRED{" "}
-                  {userName && (
-                    <span className="text-fg/60 normal-case tracking-normal">
-                      · {userName}
-                    </span>
-                  )}
-                  {" "}
-                  <span className="text-acc">● online</span>
-                </span>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {/* New Chat button */}
+              <div className="flex items-center gap-3 border-b border-line py-3 pl-4 pr-2">
+                <span className="grid size-9 place-items-center rounded-xl bg-acc-deep text-sm font-semibold text-white">A</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-semibold text-fg">
+                    Alfred{userName && <span className="font-normal text-mut">, talking with {userName}</span>}
+                  </p>
+                  <p className="flex items-center gap-1.5 text-[12px] text-ok">
+                    <span className="size-1.5 rounded-full bg-ok" /> Online
+                  </p>
+                </div>
                 <button
+                  type="button"
                   onClick={handleNewChat}
-                  aria-label="Start new chat"
-                  title="New Chat"
-                  className="flex size-9 items-center justify-center rounded-lg text-mut transition-colors hover:bg-ink hover:text-fg"
+                  aria-label="Start a new chat"
+                  title="New chat"
+                  className="grid size-9 place-items-center rounded-full text-mut transition-colors hover:bg-panel-light hover:text-fg"
                 >
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="size-4"
-                    aria-hidden
-                  >
-                    <path d="M4 10h12M10 4v12" />
-                  </svg>
+                  <Plus size={17} aria-hidden />
                 </button>
-                {/* Close button — fires lead capture before closing */}
                 <button
+                  type="button"
                   onClick={() => { triggerLeadCapture(); setOpen(false); }}
                   aria-label="Close chat"
-                  className="flex size-9 items-center justify-center rounded-lg text-mut transition-colors hover:bg-ink hover:text-fg"
+                  className="grid size-9 place-items-center rounded-full text-mut transition-colors hover:bg-panel-light hover:text-fg"
                 >
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    className="size-4"
-                    aria-hidden
-                  >
-                    <path d="M5 5l10 10M15 5L5 15" />
-                  </svg>
+                  <X size={17} aria-hidden />
                 </button>
               </div>
-            </div>
 
-            {/* Messages */}
-            <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
-              {msgs.map((m, i) => (
-                <div
-                  key={i}
-                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                    m.from === "you"
-                      ? "ml-auto bg-acc text-ink"
-                      : "border border-line bg-ink text-fg/90"
-                  }`}
-                >
-                  {m.text ||
-                    // show a blinking cursor while the placeholder is empty
-                    (streaming && i === msgs.length - 1 ? (
-                      <span className="inline-block w-1.5 h-3.5 bg-acc/70 animate-pulse rounded-sm" />
-                    ) : null)}
-                  {/* blinking cursor while streaming this message */}
-                  {streaming && i === msgs.length - 1 && m.text && (
-                    <span className="ml-0.5 inline-block w-1.5 h-3.5 bg-acc/70 animate-pulse rounded-sm align-middle" />
-                  )}
-                </div>
-              ))}
+              <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
+                {msgs.map((m, i) => (
+                  <div
+                    key={i}
+                    className={`w-fit max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${
+                      m.from === "you"
+                        ? "ml-auto rounded-tr-md bg-acc text-ink"
+                        : "rounded-tl-md bg-panel-light text-fg"
+                    }`}
+                  >
+                    {m.text ||
+                      (streaming && i === msgs.length - 1 ? (
+                        <span className="flex gap-1 py-1.5" aria-label="Alfred is typing">
+                          {[0, 1, 2].map((d) => (
+                            <span key={d} className="size-1.5 animate-pulse rounded-full bg-mut" style={{ animationDelay: `${d * 0.15}s` }} />
+                          ))}
+                        </span>
+                      ) : null)}
+                    {streaming && i === msgs.length - 1 && m.text && (
+                      <span className="caret ml-0.5 inline-block h-3.5 w-[2px] translate-y-[2px] bg-acc" />
+                    )}
+                  </div>
+                ))}
 
-              {/* Suggestion chips — only on fresh chat */}
-              {msgs.length === 1 && (
-                <div className="flex flex-col items-start gap-2 pt-2">
-                  {SUGGESTIONS.map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => send(s)}
-                      className="min-h-10 rounded-full border border-line px-4 py-2 text-xs text-mut transition-colors hover:border-acc hover:text-fg"
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+                {msgs.length === 1 && (
+                  <div className="flex flex-col items-end gap-2 pt-2">
+                    {SUGGESTIONS.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => send(s)}
+                        className="rounded-full border border-line px-3.5 py-2 text-[13px] text-fg/90 transition-colors hover:border-acc/60 hover:text-fg"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
-            {/* Input */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                send(input);
-              }}
-              className="flex gap-2 border-t border-line p-3"
-            >
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                aria-label="Ask a question about Pavan's work"
-                placeholder={
-                  userName
-                    ? `Your message, ${userName}…`
-                    : "Your message to Alfred…"
-                }
-                disabled={busy}
-                className="min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 py-2 text-sm outline-none placeholder:text-mut/60 focus:border-acc disabled:opacity-50"
-              />
-              <button
-                type="submit"
-                disabled={busy || !input.trim()}
-                aria-label="Send question"
-                className="min-w-11 rounded-lg bg-acc px-4 font-mono text-sm font-semibold text-ink disabled:opacity-50 transition-opacity"
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  send(input);
+                }}
+                className="flex items-center gap-2 border-t border-line p-2.5 pl-4 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-inset has-[input:focus-visible]:ring-acc/60"
               >
-                →
-              </button>
-            </form>
-          </motion.div>
+                <input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  aria-label="Your message to Alfred"
+                  placeholder={userName ? `Your message, ${userName}…` : "Your message to Alfred…"}
+                  disabled={busy}
+                  className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-fg outline-none placeholder:text-dim disabled:opacity-50"
+                />
+                <button
+                  type="submit"
+                  disabled={busy || !input.trim()}
+                  aria-label="Send message"
+                  className="grid size-10 place-items-center rounded-full bg-acc text-ink transition-[background-color,border-color,color,transform] duration-200 hover:bg-fg active:scale-95 disabled:opacity-40"
+                >
+                  <PaperPlaneRight size={17} weight="fill" aria-hidden />
+                </button>
+              </form>
+            </motion.div>
           </>
         )}
       </AnimatePresence>

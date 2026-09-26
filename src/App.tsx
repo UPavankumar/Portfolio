@@ -1,23 +1,24 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
-import About from "./pages/About";
-import Projects from "./pages/Projects";
-import Contact from "./pages/Contact";
-import NotFound from "./pages/NotFound";
 import Preloader from "./components/Preloader";
 import PageTransitionLoader from "./components/PageTransitionLoader";
-import FloatingDock from "./components/FloatingDock";
 import CustomCursor from "./components/CustomCursor";
 import SoundToggle from "./components/SoundToggle";
 import AskPortfolio from "./components/AskPortfolio";
 import { recordPageVisit } from "./lib/tracker";
 
+// Home ships in the main bundle; the other pages load on demand
+const About = lazy(() => import("./pages/About"));
+const Projects = lazy(() => import("./pages/Projects"));
+const Contact = lazy(() => import("./pages/Contact"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
 const PAGE_TITLES: Record<string, string> = {
-  "/": "Pavan Kumar — Business Analyst · AI Automation",
-  "/about": "About & Career Story | Pavan Kumar",
-  "/projects": "Production Architectures & Case Studies | Pavan Kumar",
-  "/contact": "Get in Touch & Consult | Pavan Kumar",
+  "/": "Pavan Kumar, Business Analyst and AI automation",
+  "/about": "About | Pavan Kumar",
+  "/projects": "Work | Pavan Kumar",
+  "/contact": "Contact | Pavan Kumar",
 };
 
 function ScrollToTop() {
@@ -25,7 +26,7 @@ function ScrollToTop() {
 
   useEffect(() => {
     recordPageVisit(pathname);
-    document.title = PAGE_TITLES[pathname] || "Pavan Kumar — Portfolio";
+    document.title = PAGE_TITLES[pathname] || "Page not found | Pavan Kumar";
 
     if (!hash) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -65,13 +66,16 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <ScrollToTop />
       <CustomCursor />
       <SoundToggle />
       <Preloader />
       <PageTransitionLoader />
-      <FloatingDock />
       <AskPortfolio />
+      <Suspense fallback={<div className="min-h-[100dvh] bg-ink" />}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -79,6 +83,7 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
