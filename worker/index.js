@@ -8,6 +8,8 @@
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
+const ALLOWED_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "https://portfolio-u-pavan-kumar.web.app",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -27,6 +29,15 @@ export default {
 
     try {
       const body = await request.json();
+
+      // Only allow what the Alfred chat needs, so the proxy can't be used as a free Groq key.
+      if (!ALLOWED_MODELS.includes(body.model) || !Array.isArray(body.messages) || body.messages.length > 30) {
+        return new Response(JSON.stringify({ error: "Request not allowed" }), {
+          status: 400,
+          headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+        });
+      }
+      body.max_tokens = Math.min(Number(body.max_tokens) || 450, 600);
 
       // Forward request to Groq with the secret key (never leaves this Worker)
       const groqRes = await fetch(GROQ_URL, {

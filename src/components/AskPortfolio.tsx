@@ -1,261 +1,332 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ask, extractName, type ChatMsg } from "../lib/ask";
-import { getVisitorJourneyData } from "../lib/tracker";
+import { Link } from "react-router-dom";
+import { ask, type ChatMsg } from "../lib/ask";
+import {
+  EMPTY_VISITOR,
+  firstName,
+  hasContactIntent,
+  isDecline,
+  leadEnabled,
+  loadVisitor,
+  looksLikeBadEmail,
+  readDetails,
+  saveVisitor,
+  sendLead,
+  type Visitor,
+} from "../lib/lead";
 import { ALFRED_EVENT } from "../lib/alfred";
-import { PaperPlaneRight, Plus, X } from "@phosphor-icons/react";
+import { profile } from "../data/resume";
+import { CheckCircle, PaperPlaneRight, Plus, X } from "@phosphor-icons/react";
 
-const WEBHOOK_URL = import.meta.env.VITE_WEBHOOK_URL as string | undefined;
-
-// Join all messages into a readable transcript
-function buildTranscript(msgs: { from: string; text: string }[]): string {
-  return msgs
-    .filter((m) => m.text && m.text.trim())
-    .map((m) => `${m.from === "you" ? "User" : "Alfred"}: ${m.text.trim()}`)
-    .join("\n\n");
-}
-
-// First user message — used as the "topic"
-function firstQuestion(msgs: { from: string; text: string }[]): string {
-  const userMsgs = msgs.filter((m) => m.from === "you" && m.text && m.text.trim());
-  return userMsgs[0]?.text.trim().slice(0, 300) || "(no question)";
-}
-
-// Extract visitor details from their messages — no AI, just regex/pattern matching
-function extractVisitorDetails(msgs: { from: string; text: string }[]): {
-  email: string;
-  phone: string;
-  company: string;
-  role: string;
-} {
-  const allUserText = msgs
-    .filter((m) => m.from === "you" && m.text)
-    .map((m) => m.text)
-    .join(" ");
-
-  // Email — standard regex
-  const emailMatch = allUserText.match(
-    /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/
-  );
-
-  // Phone — 7+ digit sequences with optional +, -, spaces, parens
-  const phoneMatch = allUserText.match(
-    /(?:\+?\d{1,3}[\s\-]?)?\(?\d{2,5}\)?[\s\-]?\d{3,5}[\s\-]?\d{3,5}/
-  );
-
-  // Company — patterns like "work at X", "from X", "company is X", "at X company"
-  const companyPatterns = [
-    /(?:work(?:ing)?\s+(?:at|for|with)|from|company\s+(?:is|called)|at)\s+([A-Z][A-Za-z0-9\s&.\-]{1,40}?)(?:\s*[.,;!?]|\s+(?:and|as|where|i |we |my |for |since|in ))/i,
-    /(?:represent(?:ing)?|belong\s+to|part\s+of|joined)\s+([A-Z][A-Za-z0-9\s&.\-]{1,40}?)(?:\s*[.,;!?]|\s+(?:and|as|where|i |we |my ))/i,
-  ];
-  let company = "";
-  for (const p of companyPatterns) {
-    const m = allUserText.match(p);
-    if (m?.[1]) {
-      company = m[1].trim();
-      break;
-    }
-  }
-
-  // Role/title — patterns like "I'm a developer", "I work as a PM", "my role is"
-  const rolePatterns = [
-    /(?:i'?m\s+a(?:n)?\s+|i\s+am\s+a(?:n)?\s+|work\s+as\s+a(?:n)?\s+|my\s+(?:role|title|position|designation)\s+is\s+)([A-Za-z\s]{2,40}?)(?:\s*[.,;!?]|\s+(?:at|in|from|and|with|for|here|who|looking))/i,
-  ];
-  let role = "";
-  for (const p of rolePatterns) {
-    const m = allUserText.match(p);
-    if (m?.[1]) {
-      role = m[1].trim();
-      break;
-    }
-  }
-
-  return {
-    email: emailMatch?.[0] || "",
-    phone: phoneMatch?.[0] || "",
-    company,
-    role,
-  };
-}
-
-// Fire-and-forget lead capture — no AI, just raw data + pattern extraction
-function sendLead(
-  msgs: { from: string; text: string }[],
-  userName: string | null
-): boolean {
-  const userMsgs = msgs.filter((m) => m.from === "you" && m.text.trim());
-  if (!WEBHOOK_URL || userMsgs.length < 1) return false;
-
-  const details = extractVisitorDetails(msgs);
-  const journey = getVisitorJourneyData();
-
-  const payload = JSON.stringify({
-    name: userName || "Unknown Visitor",
-    email: details.email,
-    phone: details.phone,
-    company: details.company,
-    role: details.role,
-    topic: firstQuestion(msgs),
-    transcript: buildTranscript(msgs),
-    timestamp: new Date().toISOString(),
-    referrer: document.referrer || "direct",
-    navigationPath: journey.pathSummary,
-    timeOnSite: journey.durationFormatted,
-    visitorJourney: journey,
-  });
-
-  // Use fetch with keepalive: true — preserves POST method across Google Apps Script 302 redirects
-  fetch(WEBHOOK_URL, {
-    method: "POST",
-    mode: "no-cors",
-    keepalive: true,
-    headers: { "Content-Type": "text/plain" },
-    body: payload,
-  }).catch(() => {});
-
-  return true;
-}
-
-type Msg = { from: "you" | "bot"; text: string };
+/** `flow` marks Alfred's own name/email exchanges, which are kept out of the AI's context. */
+type Msg = { from: "you" | "bot"; text: string; flow?: boolean };
+type Awaiting = "name" | "email" | null;
 
 const SUGGESTIONS = [
   "What has he built with voice AI?",
-  "What's his stack?",
+  "Is he a fit for an AI engineer role?",
+  "What's his tech stack?",
   "How do I contact him?",
 ];
 
 const GREETING =
-  "Good day. I'm Alfred, Mr. Pavan Kumar's personal assistant. May I have the pleasure of knowing your name?";
+  "Good day. I'm Alfred, Mr. Pavan Kumar's personal assistant. May I have the pleasure of knowing your name? Or, if you prefer, simply ask your question.";
+
+const welcomeBack = (name: string) =>
+  `Welcome back, ${firstName(name)}. What would you like to know about Mr. Kumar?`;
+
+const greetingFor = (v: Visitor): Msg => ({ from: "bot", text: v.name ? welcomeBack(v.name) : GREETING, flow: true });
+
+/** Does the message ask something, beyond introducing the visitor? */
+const asksSomething = (t: string) =>
+  /\?/.test(t) ||
+  /\b(what|how|who|why|where|when|which|tell me|show me|can you|could you|does he|is he|has he|did he|do you|explain|describe|walk me)\b/i.test(t);
+
+const newChatId = () => "chat_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function AskPortfolio() {
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: "bot", text: GREETING }]);
+  const [msgs, setMsgs] = useState<Msg[]>([greetingFor(EMPTY_VISITOR)]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [streaming, setStreaming] = useState(false);
-  const [userName, setUserName] = useState<string | null>(null);
+  const [visitor, setVisitor] = useState<Visitor>(EMPTY_VISITOR);
+  const [awaiting, setAwaiting] = useState<Awaiting>("name");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Keep refs in sync with state for pagehide / unload events
+  // Refs mirror state for async code and page-exit handlers, which would otherwise see stale values.
   const msgsRef = useRef(msgs);
-  const userNameRef = useRef(userName);
-  const leadSentRef = useRef(false);
+  msgsRef.current = msgs;
+  const visitorRef = useRef(visitor);
+  const awaitingRef = useRef<Awaiting>("name");
+  const chatIdRef = useRef("");
+  const answeredRef = useRef(0); // AI answers given in this chat
+  const emailAsksRef = useRef(0); // times Alfred has offered to pass on the visitor's email
+  const emailDeclinedRef = useRef(false);
+  const lastSentRef = useRef(""); // what the last lead send contained, to avoid duplicates
+  const abortRef = useRef<AbortController | null>(null);
 
+  const expect = (next: Awaiting) => {
+    awaitingRef.current = next;
+    setAwaiting(next);
+  };
+
+  const updateVisitor = (found: Partial<Visitor>) => {
+    const next = { ...visitorRef.current };
+    for (const [k, v] of Object.entries(found) as [keyof Visitor, string][]) {
+      // Company and role: first mention wins; name and email: the latest correction wins.
+      if (v && (k === "name" || k === "email" || !next[k])) next[k] = v;
+    }
+    visitorRef.current = next;
+    setVisitor(next);
+    saveVisitor(next);
+    return next;
+  };
+
+  // Restore the visitor from earlier in this tab (client only, so the server render stays identical).
   useEffect(() => {
-    msgsRef.current = msgs;
-  }, [msgs]);
-
-  useEffect(() => {
-    userNameRef.current = userName;
-  }, [userName]);
-
-  // Lead capture wrapper using latest refs
-  const triggerLeadCapture = useCallback(() => {
-    if (leadSentRef.current) return;
-    const sent = sendLead(msgsRef.current, userNameRef.current);
-    if (sent) leadSentRef.current = true;
+    chatIdRef.current = newChatId();
+    const saved = loadVisitor();
+    if (!saved.name && !saved.email) return;
+    visitorRef.current = saved;
+    setVisitor(saved);
+    if (saved.name && !msgsRef.current.some((m) => m.from === "you")) {
+      setMsgs([greetingFor(saved)]);
+      expect(null);
+    }
   }, []);
 
-  // Auto-scroll to bottom on new messages
+  const pushLead = useCallback((event: "contact_shared" | "chat_ended", closing = false) => {
+    const v = visitorRef.current;
+    const userCount = msgsRef.current.filter((m) => m.from === "you").length;
+    const signature = `${chatIdRef.current}|${userCount}|${v.name}|${v.email}|${v.phone}`;
+    if (signature === lastSentRef.current) return;
+    if (sendLead({ chatId: chatIdRef.current, event, visitor: v, msgs: msgsRef.current, closing })) {
+      lastSentRef.current = signature;
+    }
+  }, []);
+
+  const close = useCallback(() => {
+    pushLead("chat_ended");
+    setOpen(false);
+  }, [pushLead]);
+
+  // Auto-scroll to the newest message
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [msgs, open, streaming]);
 
-  // Escape to close — fire lead capture first
+  // Escape closes the panel
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        triggerLeadCapture();
-        setOpen(false);
-      }
-    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, triggerLeadCapture]);
+  }, [open, close]);
 
-  // Fire lead capture if tab is closed or navigated away
+  // Send the lead if the tab is closed or hidden mid-conversation
   useEffect(() => {
-    const handleExit = () => triggerLeadCapture();
-    window.addEventListener("pagehide", handleExit);
-    window.addEventListener("beforeunload", handleExit);
+    const onExit = () => pushLead("chat_ended", true);
+    const onHide = () => document.visibilityState === "hidden" && onExit();
+    window.addEventListener("pagehide", onExit);
+    document.addEventListener("visibilitychange", onHide);
     return () => {
-      window.removeEventListener("pagehide", handleExit);
-      window.removeEventListener("beforeunload", handleExit);
+      window.removeEventListener("pagehide", onExit);
+      document.removeEventListener("visibilitychange", onHide);
     };
-  }, [triggerLeadCapture]);
+  }, [pushLead]);
 
-  // Focus input when chat opens
+  // Focus the input when the chat opens or Alfred is waiting on an answer
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 150);
-  }, [open]);
+    if (open && !busy) setTimeout(() => inputRef.current?.focus(), 150);
+  }, [open, busy]);
 
-  // Reset conversation — capture lead from the old session first
   const handleNewChat = useCallback(() => {
-    triggerLeadCapture();
-    leadSentRef.current = false;
-    setMsgs([{ from: "bot", text: GREETING }]);
+    pushLead("chat_ended");
+    abortRef.current?.abort();
+    chatIdRef.current = newChatId();
+    answeredRef.current = 0;
+    emailAsksRef.current = 0;
+    emailDeclinedRef.current = false;
+    setMsgs([greetingFor(visitorRef.current)]);
+    expect(visitorRef.current.name ? null : "name");
     setInput("");
     setBusy(false);
     setStreaming(false);
-    setUserName(null);
-  }, [triggerLeadCapture]);
+  }, [pushLead]);
 
-  const userMsgCount = msgs.filter((m) => m.from === "you").length;
+  const bot = (text: string, flow = true) => setMsgs((m) => [...m, { from: "bot", text, flow }]);
+
+  /** Mark the latest visitor message as handled by the name/email flow (kept out of AI context). */
+  const consumeLastUserMsg = () =>
+    setMsgs((m) => {
+      const copy = [...m];
+      for (let i = copy.length - 1; i >= 0; i--) {
+        if (copy[i].from === "you") {
+          copy[i] = { ...copy[i], flow: true };
+          break;
+        }
+      }
+      return copy;
+    });
+
+  /**
+   * Handle replies to "what's your name?" / "may I take your email?".
+   * Returns true when the message was fully handled and needs no AI answer.
+   */
+  function handleFlow(q: string, found: Partial<Visitor>, before: Visitor): boolean {
+    const v = visitorRef.current;
+    const first = firstName(v.name);
+    const step = awaitingRef.current;
+
+    if (step === "name") {
+      expect(null);
+      if (found.name && q.split(/\s+/).length <= 6 && !asksSomething(q)) {
+        consumeLastUserMsg();
+        bot(
+          `A pleasure to meet you, ${first}. How may I help? I can tell you about Mr. Kumar's Voice AI work, his automation platforms, his technical stack, or how to reach him.`,
+        );
+        return true;
+      }
+      if (!found.name && isDecline(q)) {
+        consumeLastUserMsg();
+        bot("Quite all right. What would you like to know about Mr. Kumar?");
+        return true;
+      }
+      return false; // A question (perhaps with a name in it): let the AI answer.
+    }
+
+    if (step === "email") {
+      if (found.email) {
+        expect(null);
+        const question = asksSomething(q.replace(found.email, ""));
+        if (!question) consumeLastUserMsg();
+        bot(
+          `Thank you${first ? `, ${first}` : ""}. I've passed ${v.email} to Mr. Kumar, and he'll be in touch with you directly.` +
+            (question ? "" : " Is there anything else you'd like to know in the meantime?"),
+        );
+        return !question;
+      }
+      if (looksLikeBadEmail(q)) {
+        consumeLastUserMsg();
+        bot(`That address looks incomplete. Could you check it? Or say "skip" if you'd rather not share it.`);
+        return true;
+      }
+      if (isDecline(q)) {
+        expect(null);
+        emailDeclinedRef.current = true;
+        consumeLastUserMsg();
+        bot(
+          `Of course, no need at all. Should you change your mind, you can reach him at ${profile.email}. Is there anything else I can tell you?`,
+        );
+        return true;
+      }
+      if (found.name && !before.name && !asksSomething(q)) {
+        consumeLastUserMsg();
+        bot(`Thank you, ${first}. And the best email address to reach you?`);
+        return true; // still waiting for the email
+      }
+      expect(null);
+      return false; // They moved on to a question.
+    }
+    return false;
+  }
 
   async function send(text: string) {
-    const q = text.trim();
+    const q = text.trim().slice(0, 600);
     if (!q || busy) return;
     setInput("");
 
-    // Extract name from input (mirrors Streamlit logic)
-    const detectedName = extractName(q);
-    if (detectedName) setUserName(detectedName);
+    const step = awaitingRef.current;
+    const before = visitorRef.current;
+    const found = readDetails(q, {
+      expectName: step === "name" || (step === "email" && !before.name),
+      expectEmail: step === "email",
+      haveName: Boolean(before.name),
+    });
+    const v = updateVisitor(found);
+    const newEmail = Boolean(found.email && found.email !== before.email);
 
-    const history: ChatMsg[] = msgs.map((m) => ({
-      role: m.from === "you" ? "user" : "assistant",
-      content: m.text,
-    }));
+    // History for the AI, before this message is added. Name/email exchanges are left out.
+    const history: ChatMsg[] = msgsRef.current
+      .filter((m) => !m.flow && m.text.trim())
+      .map((m) => ({ role: m.from === "you" ? "user" : "assistant", content: m.text }));
 
-    leadSentRef.current = false;
     setMsgs((m) => [...m, { from: "you", text: q }]);
+    const handled = handleFlow(q, found, before);
+    // msgsRef is refreshed on render; make sure the lead below includes this message.
+    msgsRef.current = [...msgsRef.current, { from: "you", text: q }];
+    if (newEmail) pushLead("contact_shared");
+    if (handled) return;
+
+    const gen = chatIdRef.current;
+    const controller = new AbortController();
+    abortRef.current = controller;
     setBusy(true);
     setStreaming(true);
-
-    // Add a placeholder bot message that we'll stream into
     setMsgs((m) => [...m, { from: "bot", text: "" }]);
 
-    try {
-      const ans = await ask(
-        q,
-        history,
-        // onChunk: append each token to the last (bot) message
-        (chunk) => {
-          setMsgs((prev) => {
-            const copy = [...prev];
-            copy[copy.length - 1] = {
-              from: "bot",
-              text: copy[copy.length - 1].text + chunk,
-            };
-            return copy;
-          });
-        },
-        userMsgCount + 1 // +1 because we just added one
-      );
-
-      // Fallback: If streaming didn't produce text (e.g. fallback to local answer or API error), fill in the complete answer
+    const appendToLast = (chunk: string, replace = false) =>
       setMsgs((prev) => {
         const copy = [...prev];
-        const lastIndex = copy.length - 1;
-        if (lastIndex >= 0 && copy[lastIndex].from === "bot" && !copy[lastIndex].text) {
-          copy[lastIndex] = { from: "bot", text: ans };
-        }
+        const last = copy[copy.length - 1];
+        if (last?.from !== "bot") return prev;
+        copy[copy.length - 1] = { ...last, text: replace ? chunk : last.text + chunk };
         return copy;
       });
+
+    try {
+      const answer = await ask(q, {
+        history,
+        visitor: { name: v.name, email: v.email, company: v.company, role: v.role },
+        signal: controller.signal,
+        onChunk: (chunk) => gen === chatIdRef.current && appendToLast(chunk),
+      });
+      if (gen !== chatIdRef.current) return; // A new chat was started meanwhile.
+
+      // Built-in answers (offline fallback) arrive whole rather than streamed.
+      setMsgs((prev) => {
+        const last = prev[prev.length - 1];
+        if (last?.from === "bot" && !last.text) {
+          const copy = [...prev];
+          copy[copy.length - 1] = { from: "bot", text: answer || "My apologies, I couldn't answer just now. Please try again." };
+          return copy;
+        }
+        return prev;
+      });
+      answeredRef.current += 1;
+
+      // Offer to pass the visitor's email to Pavan: when they show intent to get in touch,
+      // or once after a couple of questions. Never more than twice, never after a "no".
+      const cur = visitorRef.current;
+      const intent = hasContactIntent(q);
+      if (
+        leadEnabled &&
+        !cur.email &&
+        !emailDeclinedRef.current &&
+        awaitingRef.current === null &&
+        ((intent && emailAsksRef.current < 2) || (answeredRef.current >= 2 && emailAsksRef.current === 0))
+      ) {
+        emailAsksRef.current += 1;
+        setStreaming(false);
+        await wait(450);
+        if (gen !== chatIdRef.current) return;
+        const who = cur.name ? `${firstName(cur.name)}, if` : "If";
+        bot(
+          cur.name
+            ? `${who} you'd like Mr. Kumar to follow up with you personally, I'd be glad to pass along your email address. Just type it here, or say "skip".`
+            : `${who} you'd like Mr. Kumar to follow up with you personally, I'd be glad to pass along your name and email address. Just type them here, or say "skip".`,
+        );
+        expect("email");
+      }
     } finally {
-      setBusy(false);
-      setStreaming(false);
+      if (gen === chatIdRef.current) {
+        setBusy(false);
+        setStreaming(false);
+      }
     }
   }
 
@@ -271,6 +342,16 @@ export default function AskPortfolio() {
     window.addEventListener(ALFRED_EVENT, onOpen);
     return () => window.removeEventListener(ALFRED_EVENT, onOpen);
   }, []);
+
+  const hasUserMsgs = msgs.some((m) => m.from === "you");
+  const placeholder =
+    awaiting === "email"
+      ? "you@company.com, or “skip”"
+      : awaiting === "name"
+        ? "Your name, or a question…"
+        : visitor.name
+          ? `Your message, ${firstName(visitor.name)}…`
+          : "Your message to Alfred…";
 
   return (
     <>
@@ -301,7 +382,7 @@ export default function AskPortfolio() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => { triggerLeadCapture(); setOpen(false); }}
+              onClick={close}
               className="pointer-events-auto fixed inset-0 z-[99998] bg-ink/70 backdrop-blur-sm sm:hidden"
             />
             <motion.div
@@ -317,11 +398,18 @@ export default function AskPortfolio() {
                 <span className="grid size-9 place-items-center rounded-xl bg-acc-deep text-sm font-semibold text-white">A</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold text-fg">
-                    Alfred{userName && <span className="font-normal text-mut">, talking with {userName}</span>}
+                    Alfred
+                    {visitor.name && <span className="font-normal text-mut">, talking with {firstName(visitor.name)}</span>}
                   </p>
-                  <p className="flex items-center gap-1.5 text-[12px] text-ok">
-                    <span className="size-1.5 rounded-full bg-ok" /> Online
-                  </p>
+                  {visitor.email ? (
+                    <p className="flex items-center gap-1 truncate text-[12px] text-ok" title={visitor.email}>
+                      <CheckCircle size={13} weight="fill" aria-hidden /> Pavan will follow up by email
+                    </p>
+                  ) : (
+                    <p className="flex items-center gap-1.5 text-[12px] text-ok">
+                      <span className="size-1.5 rounded-full bg-ok" /> Online
+                    </p>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -334,7 +422,7 @@ export default function AskPortfolio() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { triggerLeadCapture(); setOpen(false); }}
+                  onClick={close}
                   aria-label="Close chat"
                   className="grid size-9 place-items-center rounded-full text-mut transition-colors hover:bg-panel-light hover:text-fg"
                 >
@@ -346,27 +434,27 @@ export default function AskPortfolio() {
                 {msgs.map((m, i) => (
                   <div
                     key={i}
-                    className={`w-fit max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${
+                    className={`w-fit max-w-[88%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${
                       m.from === "you"
-                        ? "ml-auto rounded-tr-md bg-acc text-ink"
-                        : "rounded-tl-md bg-panel-light text-fg"
+                        ? "ml-auto whitespace-pre-wrap break-words rounded-tr-md bg-acc text-ink"
+                        : "break-words rounded-tl-md bg-panel-light text-fg"
                     }`}
                   >
-                    {m.text ||
-                      (streaming && i === msgs.length - 1 ? (
-                        <span className="flex gap-1 py-1.5" aria-label="Alfred is typing">
-                          {[0, 1, 2].map((d) => (
-                            <span key={d} className="size-1.5 animate-pulse rounded-full bg-mut" style={{ animationDelay: `${d * 0.15}s` }} />
-                          ))}
-                        </span>
-                      ) : null)}
+                    {m.from === "bot" && m.text ? <RichText text={m.text} /> : m.text}
+                    {!m.text && streaming && i === msgs.length - 1 && (
+                      <span className="flex gap-1 py-1.5" aria-label="Alfred is typing">
+                        {[0, 1, 2].map((d) => (
+                          <span key={d} className="size-1.5 animate-pulse rounded-full bg-mut" style={{ animationDelay: `${d * 0.15}s` }} />
+                        ))}
+                      </span>
+                    )}
                     {streaming && i === msgs.length - 1 && m.text && (
                       <span className="caret ml-0.5 inline-block h-3.5 w-[2px] translate-y-[2px] bg-acc" />
                     )}
                   </div>
                 ))}
 
-                {msgs.length === 1 && (
+                {!hasUserMsgs && (
                   <div className="flex flex-col items-end gap-2 pt-2">
                     {SUGGESTIONS.map((s) => (
                       <button
@@ -395,7 +483,9 @@ export default function AskPortfolio() {
                   onChange={(e) => setInput(e.target.value)}
                   name="alfred-message"
                   aria-label="Your message to Alfred"
-                  placeholder={userName ? `Your message, ${userName}…` : "Your message to Alfred…"}
+                  placeholder={placeholder}
+                  autoComplete={awaiting === "email" ? "email" : awaiting === "name" ? "name" : "off"}
+                  maxLength={600}
                   disabled={busy}
                   className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-fg outline-none placeholder:text-dim disabled:opacity-50"
                 />
@@ -414,4 +504,57 @@ export default function AskPortfolio() {
       </AnimatePresence>
     </>
   );
+}
+
+// ---------------------------------------------------------------------------
+// Light formatting for Alfred's replies: paragraphs, "- " bullets, **bold**, and clickable
+// emails / links. Built as React nodes, so model output is never injected as HTML.
+// ---------------------------------------------------------------------------
+
+const INLINE =
+  /(\*\*[^*\n]+\*\*|[\w.+-]+@[\w-]+\.[\w.-]*\w|https?:\/\/[^\s)]+[^\s).,;:!?]|(?:www\.|linkedin\.com\/|github\.com\/|portfolio-u-pavan-kumar\.web\.app)[^\s)]*[^\s).,;:!?])/g;
+
+function inline(text: string): ReactNode[] {
+  return text.split(INLINE).map((part, i) => {
+    if (!part) return null;
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4)
+      return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+    const link = "underline decoration-acc/50 underline-offset-2 hover:decoration-acc";
+    if (/^[\w.+-]+@[\w-]+\./.test(part))
+      return <a key={i} href={`mailto:${part}`} className={link}>{part}</a>;
+    if (/^(https?:\/\/|www\.|linkedin\.com|github\.com|portfolio-u-pavan-kumar)/.test(part)) {
+      const href = part.startsWith("http") ? part : `https://${part}`;
+      // Pages of this site open in place, so the conversation carries on.
+      if (href.startsWith(profile.site))
+        return <Link key={i} to={href.slice(profile.site.length) || "/"} className={link}>{part}</Link>;
+      return <a key={i} href={href} target="_blank" rel="noreferrer" className={link}>{part}</a>;
+    }
+    return part;
+  });
+}
+
+function RichText({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (!bullets.length) return;
+    blocks.push(
+      <ul key={blocks.length} className="list-disc space-y-1 pl-4 marker:text-mut">
+        {bullets.map((b, i) => <li key={i}>{inline(b)}</li>)}
+      </ul>,
+    );
+    bullets = [];
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    const bullet = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (bullet) {
+      bullets.push(bullet[1]);
+      continue;
+    }
+    flush();
+    if (line) blocks.push(<p key={blocks.length}>{inline(line.replace(/^#+\s*/, ""))}</p>);
+  }
+  flush();
+  return <div className="space-y-2">{blocks}</div>;
 }

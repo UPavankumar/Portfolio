@@ -57,9 +57,11 @@ export default function Contact() {
     const webhookUrl = import.meta.env.VITE_WEBHOOK_URL;
     if (webhookUrl) {
       try {
+        // text/plain + no-cors: Apps Script can't answer the CORS preflight a JSON request triggers.
         await fetch(webhookUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             ...formData,
             source: "Contact Page Form",
