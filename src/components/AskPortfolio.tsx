@@ -512,7 +512,7 @@ export default function AskPortfolio() {
 // ---------------------------------------------------------------------------
 
 const INLINE =
-  /(\*\*[^*\n]+\*\*|[\w.+-]+@[\w-]+\.[\w.-]*\w|https?:\/\/[^\s)]+[^\s).,;:!?]|(?:www\.|linkedin\.com\/|github\.com\/|portfolio-u-pavan-kumar\.web\.app)[^\s)]*[^\s).,;:!?])/g;
+  /(\*\*[^*\n]+\*\*|[\w.+-]+@[\w-]+\.[\w.-]*\w|https?:\/\/[^\s)]+[^\s).,;:!?]|(?:www\.|linkedin\.com\/|github\.com\/|pavan-kumar\.is-a\.dev)[^\s)]*[^\s).,;:!?])/g;
 
 function inline(text: string): ReactNode[] {
   return text.split(INLINE).map((part, i) => {
@@ -522,7 +522,7 @@ function inline(text: string): ReactNode[] {
     const link = "underline decoration-acc/50 underline-offset-2 hover:decoration-acc";
     if (/^[\w.+-]+@[\w-]+\./.test(part))
       return <a key={i} href={`mailto:${part}`} className={link}>{part}</a>;
-    if (/^(https?:\/\/|www\.|linkedin\.com|github\.com|portfolio-u-pavan-kumar)/.test(part)) {
+    if (/^(https?:\/\/|www\.|linkedin\.com|github\.com|pavan-kumar.is-a.dev)/.test(part)) {
       const href = part.startsWith("http") ? part : `https://${part}`;
       // Pages of this site open in place, so the conversation carries on.
       if (href.startsWith(profile.site))
