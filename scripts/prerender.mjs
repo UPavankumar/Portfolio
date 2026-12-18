@@ -16,7 +16,7 @@ for (const r of routes) {
   const html = template
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(r.title)}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${esc(r.description)}$2`)
-    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1https://portfolio-u-pavan-kumar.web.app${r.path === "/" ? "/" : r.path}$2`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1https://pavan-kumar.is-a.dev${r.path === "/" ? "/" : r.path}$2`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
   const out = r.path === "/" ? join(dist, "index.html") : join(dist, r.path.slice(1), "index.html");
   mkdirSync(dirname(out), { recursive: true });
