@@ -7,7 +7,7 @@
 - **Contact:** +91-8050737339 | pavan.aidev@gmail.com
 - **LinkedIn:** linkedin.com/in/u-pavankumar
 - **GitHub:** github.com/UPavankumar
-- **Portfolio:** portfolio-u-pavan-kumar.web.app
+- **Portfolio:** pavan-kumar.is-a.dev
 - **Relocation:** Fully flexible within India (no assistance required)
 - **Work Preference:** Open to remote, hybrid, or on-site roles
 
