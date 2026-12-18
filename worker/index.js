@@ -10,17 +10,37 @@ const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 const ALLOWED_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "https://portfolio-u-pavan-kumar.web.app",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+// The site is served from both the custom domain and the Firebase default domain.
+const ALLOWED_ORIGINS = new Set([
+  "https://pavan-kumar.is-a.dev",
+  "https://portfolio-u-pavan-kumar.web.app",
+]);
+
+function corsHeaders(origin) {
+  return {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://pavan-kumar.is-a.dev",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    Vary: "Origin",
+  };
+}
 
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const CORS_HEADERS = corsHeaders(origin);
+
     // Handle CORS preflight
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    // Only the portfolio itself may use this proxy, so it cannot be borrowed by another site.
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
+      return new Response(JSON.stringify({ error: "Origin not allowed" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     if (request.method !== "POST") {
