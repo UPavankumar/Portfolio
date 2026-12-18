@@ -11,6 +11,6 @@ Pavan Kumar is a Business Analyst based in Bengaluru, India. He builds enterpris
 - **Enterprise Automation:** Microsoft Graph API, Google Workspace APIs, PostgreSQL, MongoDB, Power BI, Odoo CRM, IBM RPA, N8n
 
 ## Main Pages & Projects
-- [Portfolio Home](https://portfolio-u-pavan-kumar.web.app/)
+- [Portfolio Home](https://pavan-kumar.is-a.dev/)
 - [GitHub](https://github.com/UPavankumar)
 - [LinkedIn](https://linkedin.com/in/u-pavankumar)
