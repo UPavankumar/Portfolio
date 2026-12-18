@@ -23,11 +23,9 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Optional: add VITE_GROQ_API_KEY as a repo secret to enable the live
-          # Alfred chat assistant. Without it the site builds in demo mode.
-          VITE_GROQ_API_KEY: ${{ secrets.VITE_GROQ_API_KEY }}
-          # Recommended instead: the URL of the Cloudflare Worker in worker/, which keeps
-          # the Groq key off the public site. When set, VITE_GROQ_API_KEY is not used.
+          # URL of the Cloudflare Worker in worker/, which holds the Groq key server-side.
+          # Never add a VITE_* secret that contains a key: Vite inlines every VITE_ variable
+          # into the public JavaScript bundle.
           VITE_WORKER_URL: ${{ secrets.VITE_WORKER_URL }}
           # Webhook URL for Alfred lead capture (Google Apps Script)
           VITE_WEBHOOK_URL: ${{ secrets.VITE_WEBHOOK_URL }}
