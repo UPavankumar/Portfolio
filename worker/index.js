@@ -8,7 +8,8 @@
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-const ALLOWED_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+// Groq retired the Llama models in late 2026; these are the current chat models.
+const ALLOWED_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 
 // The site is served from both the custom domain and the Firebase default domain.
 const ALLOWED_ORIGINS = new Set([
