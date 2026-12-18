@@ -1,36 +1,61 @@
-# Pavan Kumar - Data Scientist & Analyst Portfolio
+# pavan-kumar.is-a.dev
 
-Welcome to my personal portfolio website! This project showcases my skills, experience, and projects as a Data Scientist and Analyst. Built with HTML, CSS (using Tailwind CSS), and JavaScript, this site highlights my expertise in data analysis, machine learning, and data visualization.
+Pavan Kumar's portfolio: a React site that is prerendered to static HTML at build time and deployed to Firebase Hosting, with Alfred, a grounded chat assistant, on every page.
 
-## Features
-- **Responsive Design**: Fully optimized for desktop, tablet, and mobile devices.
-- **Smooth Scrolling**: Navigate seamlessly between sections with smooth scroll behavior.
-- **Loading Animation**: Engaging loading screen with a progress bar.
-- **Typing Animation**: Dynamic role titles displayed with a typing effect.
-- **Skill Showcase**: Interactive skill tabs with animated progress bars.
-- **Project Gallery**: Highlights key projects with tags and descriptions.
-- **Contact Form**: Includes form validation for sending messages.
-- **Particles Background**: Aesthetic particle effects on the hero section.
-- **Progress Bar**: Visual indicator of scroll position on the page.
+Live: https://pavan-kumar.is-a.dev
 
-## Technologies Used
-- **HTML5**: Structure of the webpage.
-- **CSS3**: Styling with Tailwind CSS 2.2.19.
-- **JavaScript**: Interactive features and animations.
-- **Font Awesome**: Icons for navigation and social links.
-- **AOS Library**: Animation on scroll effects.
-- **Particles.js**: Background particle animations.
-- **Google Fonts**: Poppins and Roboto Mono for typography.
+## What is here
 
-## Sections
-1. **Home**: Introduction with a typing animation of my roles.
-2. **About**: Overview of my professional profile and education.
-3. **Skills**: Detailed breakdown of programming, data science, and visualization skills.
-4. **Experience**: Timeline of my work experience.
-5. **Projects**: Showcase of notable projects with links to GitHub.
-6. **Contact**: Contact information and a functional contact form.
+| Path | What it is |
+|---|---|
+| `/` | Home: what he builds, the four systems, the FAQ |
+| `/projects` | Case studies per system: the problem, the build, the hard part, the decisions, the result |
+| `/about` | Career story, experience, education, skills, and the interview FAQ |
+| `/blog` | Four long-form articles on the systems |
+| `/contact` | Contact form that posts to a Google Apps Script webhook |
 
-## Setup and Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/UPavankumar/portfolio.git
+Content lives in `src/data/`: `resume.ts` (profile, experience, projects, skills), `caseStudies.ts` (the depth behind each project), `faqs.ts`, `knowledge_base.md` (what Alfred knows) and `content/blog/*.md`. Changing those files changes the site; no component edits needed.
+
+## How it works
+
+```
+src/ (React + TypeScript)
+  ├─ vite build                 → dist/ (client bundle)
+  ├─ vite build --ssr           → dist-ssr/ (server render)
+  └─ scripts/prerender.mjs      → every route written as static HTML into dist/
+Firebase Hosting serves dist/ with an SPA rewrite as the fallback.
+GitHub Actions runs the build and deploys on every push to main.
+```
+
+Prerendering means the text is in the HTML before JavaScript runs: search engines read it directly and the first paint is fast.
+
+Alfred calls a Cloudflare Worker (`worker/`), which holds the Groq key as a secret and forwards one request at a time to Groq. The key is never in this repository or in the bundle: Vite inlines every `VITE_` variable into public JavaScript, so a key placed there is readable by anyone.
+
+## Run it
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173
+npm run build      # tsc, client build, SSR build, prerender into dist/
+npm run preview
+```
+
+Alfred needs `VITE_WORKER_URL` set (see `.github/workflows/firebase-hosting.yml`). Without it the chat answers from the built-in knowledge graph in `src/lib/ask.ts` instead of the live model.
+
+## The worker
+
+```bash
+cd worker
+npx wrangler deploy
+npx wrangler secret put GROQ_API_KEY
+```
+
+Set the deployed URL as the `VITE_WORKER_URL` repository secret. The worker allows only the portfolio's own origins and only the two chat models, so it cannot be borrowed as a free API proxy.
+
+## Deploy
+
+Push to `main`. The workflow builds and deploys to the `portfolio-u-pavan-kumar` Firebase project. Required secrets: `FIREBASE_SERVICE_ACCOUNT_PORTFOLIO_U_PAVAN_KUMAR`, `VITE_WORKER_URL`, `VITE_WEBHOOK_URL`.
+
+## Stack
+
+React 19, TypeScript, Vite 7, Tailwind 4, React Router, framer-motion, Phosphor icons, marked. Firebase Hosting for delivery, a Cloudflare Worker for the chat proxy, Groq for the model.
