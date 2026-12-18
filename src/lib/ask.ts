@@ -10,7 +10,8 @@ const WORKER_URL = (import.meta.env.VITE_WORKER_URL as string | undefined)?.trim
 const API_ENDPOINT = WORKER_URL ?? "";
 
 // Tried in order: the larger model answers better; the smaller one covers rate limits and outages.
-const MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+// Groq retired the Llama models in late 2026; these are the current chat models.
+const MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 const HISTORY_MESSAGES = 10;
 
 export type ChatMsg = { role: "user" | "assistant"; content: string };
