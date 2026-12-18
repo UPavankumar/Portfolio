@@ -3,12 +3,11 @@ import { profile } from "../data/resume";
 import { posts } from "../data/blog";
 
 // Empty strings (unset CI secrets) count as "not configured".
-const GROQ_KEY = (import.meta.env.VITE_GROQ_API_KEY as string | undefined)?.trim() || undefined;
+// The Groq key lives only in the Cloudflare Worker (worker/). Nothing secret is built into this bundle:
+// anything prefixed VITE_ is public, so a key here would be readable by anyone who opens the page source.
 const WORKER_URL = (import.meta.env.VITE_WORKER_URL as string | undefined)?.trim() || undefined;
 
-const API_ENDPOINT = WORKER_URL ?? "https://api.groq.com/openai/v1/chat/completions";
-// The Worker holds the key server-side; only call Groq directly when there is no Worker.
-const AUTH_KEY = WORKER_URL ? undefined : GROQ_KEY;
+const API_ENDPOINT = WORKER_URL ?? "";
 
 // Tried in order: the larger model answers better; the smaller one covers rate limits and outages.
 const MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
@@ -196,10 +195,7 @@ async function streamCompletion(
   const res = await fetch(API_ENDPOINT, {
     method: "POST",
     signal,
-    headers: {
-      "Content-Type": "application/json",
-      ...(AUTH_KEY ? { Authorization: `Bearer ${AUTH_KEY}` } : {}),
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model, temperature: 0.4, max_tokens: 450, top_p: 0.9, stream: true, messages }),
   });
 
@@ -253,7 +249,7 @@ export async function ask(
 ): Promise<string> {
   const { history = [], visitor = {}, onChunk = () => {}, signal } = opts;
 
-  if (WORKER_URL || GROQ_KEY) {
+  if (WORKER_URL) {
     const messages = [
       { role: "system", content: systemPrompt(visitor) },
       ...history.filter((m) => m.content.trim()).slice(-HISTORY_MESSAGES),
