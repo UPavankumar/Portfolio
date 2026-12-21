@@ -1,36 +1,25 @@
-# Pavan Kumar - Data Scientist & Analyst Portfolio
+# Pavan Kumar - Portfolio (React + Vite)
 
-Welcome to my personal portfolio website! This project showcases my skills, experience, and projects as a Data Scientist and Analyst. Built with HTML, CSS (using Tailwind CSS), and JavaScript, this site highlights my expertise in data analysis, machine learning, and data visualization.
+The site at https://pavan-kumar.is-a.dev is a React + Vite single-page app with a prerender step, deployed to Firebase Hosting from this repository by GitHub Actions.
 
-## Features
-- **Responsive Design**: Fully optimized for desktop, tablet, and mobile devices.
-- **Smooth Scrolling**: Navigate seamlessly between sections with smooth scroll behavior.
-- **Loading Animation**: Engaging loading screen with a progress bar.
-- **Typing Animation**: Dynamic role titles displayed with a typing effect.
-- **Skill Showcase**: Interactive skill tabs with animated progress bars.
-- **Project Gallery**: Highlights key projects with tags and descriptions.
-- **Contact Form**: Includes form validation for sending messages.
-- **Particles Background**: Aesthetic particle effects on the hero section.
-- **Progress Bar**: Visual indicator of scroll position on the page.
+## Layout
 
-## Technologies Used
-- **HTML5**: Structure of the webpage.
-- **CSS3**: Styling with Tailwind CSS 2.2.19.
-- **JavaScript**: Interactive features and animations.
-- **Font Awesome**: Icons for navigation and social links.
-- **AOS Library**: Animation on scroll effects.
-- **Particles.js**: Background particle animations.
-- **Google Fonts**: Poppins and Roboto Mono for typography.
+- `src/` - pages, components and content (resume, case studies, blog posts, Alfred knowledge base)
+- `src/lib/ask.ts` - Alfred, the on-site assistant. It calls a server-side proxy, never Groq directly.
+- `worker/` - the original Cloudflare Worker proxy for the Groq key (superseded by the Vercel function below)
+- `api/` - not in this repo: the live proxy runs as a Vercel function so the Groq key never reaches the browser
 
-## Sections
-1. **Home**: Introduction with a typing animation of my roles.
-2. **About**: Overview of my professional profile and education.
-3. **Skills**: Detailed breakdown of programming, data science, and visualization skills.
-4. **Experience**: Timeline of my work experience.
-5. **Projects**: Showcase of notable projects with links to GitHub.
-6. **Contact**: Contact information and a functional contact form.
+## Alfred
 
-## Setup and Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/UPavankumar/portfolio.git
+Alfred streams answers from Groq through a proxy at `VITE_WORKER_URL`. The key lives in the proxy's environment, never in this repo or the built bundle. If `VITE_WORKER_URL` is unset the assistant falls back to built-in answers.
+
+Models in use: `openai/gpt-oss-120b` (primary) and `openai/gpt-oss-20b` (fallback).
+
+## Build
+
+```
+npm ci
+npm run build
+```
+
+Deploys automatically on push to `main` via `.github/workflows/firebase-hosting.yml`.
