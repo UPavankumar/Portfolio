@@ -354,14 +354,7 @@ export default function AskPortfolio() {
   }, [open]);
 
   const hasUserMsgs = msgs.some((m) => m.from === "you");
-  const placeholder =
-    awaiting === "email"
-      ? "you@company.com, or “skip”"
-      : awaiting === "name"
-        ? "Your name, or a question…"
-        : visitor.name
-          ? `Your message, ${firstName(visitor.name)}…`
-          : "Your message to Alfred…";
+  const placeholder = awaiting === "name" ? "Your name, or a question…" : "Your message to Alfred…";
 
   return (
     <>
@@ -375,13 +368,13 @@ export default function AskPortfolio() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             whileTap={{ scale: 0.97 }}
-            className="group fixed bottom-5 right-5 z-[9995] flex items-center gap-3 rounded-full border border-line/80 bg-panel/95 py-2 pl-2 pr-5 text-[15px] font-medium text-fg shadow-[0_18px_50px_-16px_rgba(0,0,0,0.65)] backdrop-blur transition-colors duration-200 hover:border-acc/50"
+            className="alfred-launcher group fixed bottom-5 right-5 z-[9995] flex items-center gap-3 rounded-full border border-line/80 bg-panel/95 py-2 pl-2 pr-5 text-[15px] font-medium text-fg shadow-[0_18px_50px_-16px_rgba(0,0,0,0.65)] backdrop-blur transition-colors duration-200 hover:border-acc/50"
             aria-expanded={open}
           >
             <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-acc to-acc-deep text-[13px] font-semibold text-white shadow-inner">
               A
             </span>
-            <span className="flex flex-col items-start leading-tight">
+            <span className="alfred-launcher-copy flex flex-col items-start leading-tight">
               <span className="text-[14px] font-semibold">Ask Alfred</span>
               <span className="text-[11px] text-mut">Answers about Pavan, in seconds</span>
             </span>
@@ -500,7 +493,7 @@ export default function AskPortfolio() {
                 )}
               </div>
 
-              <div className="border-t border-line px-3 pb-3 pt-3">
+              <div className="border-t border-line px-3 pb-4 pt-3">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -529,7 +522,7 @@ export default function AskPortfolio() {
                     <PaperPlaneRight size={16} weight="fill" aria-hidden />
                   </button>
                 </form>
-                <p className="mt-2 px-1 text-[10.5px] leading-snug text-dim">
+                <p className="mt-2.5 px-1 text-[12px] leading-snug text-dim">
                   Answers come from Pavan’s own project notes. Ask him to pass anything on.
                 </p>
               </div>
@@ -593,3 +586,4 @@ function RichText({ text }: { text: string }) {
   flush();
   return <div className="space-y-2">{blocks}</div>;
 }
+
