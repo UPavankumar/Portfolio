@@ -28,7 +28,8 @@ function ScrollToTop() {
 
   useEffect(() => {
     recordPageVisit(pathname);
-    if (!pathname.startsWith("/blog/")) document.title = PAGE_TITLES[pathname] || "Page not found | Pavan Kumar";
+    const route = pathname.replace(/\/+$/, "") || "/";
+    if (!route.startsWith("/blog/")) document.title = PAGE_TITLES[route] || "Page not found | Pavan Kumar";
 
     if (!hash) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -99,3 +100,4 @@ export default function App() {
     </BrowserRouter>
   );
 }
+
