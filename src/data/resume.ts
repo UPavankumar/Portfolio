@@ -9,7 +9,7 @@ export const profile = {
   phone: "+91-8050737339",
   github: "https://github.com/UPavankumar",
   linkedin: "https://linkedin.com/in/u-pavankumar",
-  site: "https://portfolio-u-pavan-kumar.web.app",
+  site: "https://pavan-kumar.is-a.dev",
 };
 
 export const stats = [
