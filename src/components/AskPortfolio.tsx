@@ -343,6 +343,16 @@ export default function AskPortfolio() {
     return () => window.removeEventListener(ALFRED_EVENT, onOpen);
   }, []);
 
+  // Hide the hero's own Alfred card while the full chat is open (CSS reads this flag).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (open) root.dataset.alfredOpen = "1";
+    else delete root.dataset.alfredOpen;
+    return () => {
+      delete root.dataset.alfredOpen;
+    };
+  }, [open]);
+
   const hasUserMsgs = msgs.some((m) => m.from === "you");
   const placeholder =
     awaiting === "email"
@@ -365,11 +375,16 @@ export default function AskPortfolio() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             whileTap={{ scale: 0.97 }}
-            className="fixed bottom-5 right-5 z-[9995] flex items-center gap-2.5 rounded-full bg-acc py-2 pl-2 pr-5 text-[15px] font-semibold text-ink shadow-[0_16px_40px_-12px_rgba(47,127,181,0.7)] transition-colors duration-200 hover:bg-fg"
+            className="group fixed bottom-5 right-5 z-[9995] flex items-center gap-3 rounded-full border border-line/80 bg-panel/95 py-2 pl-2 pr-5 text-[15px] font-medium text-fg shadow-[0_18px_50px_-16px_rgba(0,0,0,0.65)] backdrop-blur transition-colors duration-200 hover:border-acc/50"
             aria-expanded={open}
           >
-            <span className="grid size-8 place-items-center rounded-full bg-ink/15 text-sm font-semibold">A</span>
-            Ask Alfred
+            <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-acc to-acc-deep text-[13px] font-semibold text-white shadow-inner">
+              A
+            </span>
+            <span className="flex flex-col items-start leading-tight">
+              <span className="text-[14px] font-semibold">Ask Alfred</span>
+              <span className="text-[11px] text-mut">Answers about Pavan, in seconds</span>
+            </span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -390,24 +405,27 @@ export default function AskPortfolio() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.15 } }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed bottom-3 left-3 right-3 z-[99999] flex h-[34rem] max-h-[85svh] origin-bottom-right flex-col overflow-hidden rounded-[1.25rem] border border-line bg-panel shadow-[0_40px_100px_-30px_rgba(3,10,20,0.95)] sm:bottom-5 sm:left-auto sm:right-5 sm:w-[25rem]"
+              className="fixed inset-x-3 bottom-3 z-[99999] flex h-[38rem] max-h-[88svh] origin-bottom-right flex-col overflow-hidden rounded-[1.5rem] border border-line bg-panel shadow-[0_50px_120px_-40px_rgba(0,0,0,0.9)] sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[26rem]"
               role="dialog"
               aria-label="Chat with Alfred, Pavan's assistant"
             >
-              <div className="flex items-center gap-3 border-b border-line py-3 pl-4 pr-2">
-                <span className="grid size-9 place-items-center rounded-xl bg-acc-deep text-sm font-semibold text-white">A</span>
+              <header className="relative flex items-center gap-3 border-b border-line px-4 py-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-acc to-acc-deep text-[14px] font-semibold text-white shadow-inner">
+                  A
+                </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-semibold text-fg">
-                    Alfred
-                    {visitor.name && <span className="font-normal text-mut">, talking with {firstName(visitor.name)}</span>}
+                  <p className="truncate text-[15px] font-semibold tracking-tight text-fg">
+                    Alfred<span className="ml-1.5 font-normal text-mut">· Pavan’s assistant</span>
                   </p>
                   {visitor.email ? (
-                    <p className="flex items-center gap-1 truncate text-[12px] text-ok" title={visitor.email}>
-                      <CheckCircle size={13} weight="fill" aria-hidden /> Pavan will follow up by email
+                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11.5px] text-ok" title={visitor.email}>
+                      <CheckCircle size={12} weight="fill" aria-hidden /> Pavan will follow up by email
                     </p>
                   ) : (
-                    <p className="flex items-center gap-1.5 text-[12px] text-ok">
-                      <span className="size-1.5 rounded-full bg-ok" /> Online
+                    <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-mut">
+                      <span className="size-1.5 rounded-full bg-ok shadow-[0_0_0_3px_rgba(52,199,123,0.15)]" />
+                      Online
+                      {visitor.name && <span className="truncate">· talking with {firstName(visitor.name)}</span>}
                     </p>
                   )}
                 </div>
@@ -416,88 +434,105 @@ export default function AskPortfolio() {
                   onClick={handleNewChat}
                   aria-label="Start a new chat"
                   title="New chat"
-                  className="grid size-9 place-items-center rounded-full text-mut transition-colors hover:bg-panel-light hover:text-fg"
+                  className="grid size-8 place-items-center rounded-lg text-mut transition-colors hover:bg-panel-light hover:text-fg"
                 >
-                  <Plus size={17} aria-hidden />
+                  <Plus size={16} aria-hidden />
                 </button>
                 <button
                   type="button"
                   onClick={close}
                   aria-label="Close chat"
-                  className="grid size-9 place-items-center rounded-full text-mut transition-colors hover:bg-panel-light hover:text-fg"
+                  className="grid size-8 place-items-center rounded-lg text-mut transition-colors hover:bg-panel-light hover:text-fg"
                 >
-                  <X size={17} aria-hidden />
+                  <X size={16} aria-hidden />
                 </button>
-              </div>
+              </header>
 
-              <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
-                {msgs.map((m, i) => (
-                  <div
-                    key={i}
-                    className={`w-fit max-w-[88%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${
-                      m.from === "you"
-                        ? "ml-auto whitespace-pre-wrap break-words rounded-tr-md bg-acc text-ink"
-                        : "break-words rounded-tl-md bg-panel-light text-fg"
-                    }`}
-                  >
-                    {m.from === "bot" && m.text ? <RichText text={m.text} /> : m.text}
-                    {!m.text && streaming && i === msgs.length - 1 && (
-                      <span className="flex gap-1 py-1.5" aria-label="Alfred is typing">
-                        {[0, 1, 2].map((d) => (
-                          <span key={d} className="size-1.5 animate-pulse rounded-full bg-mut" style={{ animationDelay: `${d * 0.15}s` }} />
-                        ))}
+              <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5" aria-live="polite">
+                {msgs.map((m, i) =>
+                  m.from === "you" ? (
+                    <div key={i} className="flex justify-end">
+                      <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-acc px-3.5 py-2.5 text-[14px] leading-relaxed text-ink">
+                        {m.text}
+                      </div>
+                    </div>
+                  ) : (
+                    <div key={i} className="flex gap-2.5">
+                      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-acc to-acc-deep text-[11px] font-semibold text-white">
+                        A
                       </span>
-                    )}
-                    {streaming && i === msgs.length - 1 && m.text && (
-                      <span className="caret ml-0.5 inline-block h-3.5 w-[2px] translate-y-[2px] bg-acc" />
-                    )}
-                  </div>
-                ))}
+                      <div className="min-w-0 flex-1 pt-0.5">
+                        <div className="break-words text-[14px] leading-relaxed text-fg">
+                          {m.text ? <RichText text={m.text} /> : null}
+                          {!m.text && streaming && i === msgs.length - 1 && (
+                            <span className="flex gap-1 py-1.5" aria-label="Alfred is typing">
+                              {[0, 1, 2].map((d) => (
+                                <span key={d} className="size-1.5 animate-pulse rounded-full bg-mut" style={{ animationDelay: `${d * 0.15}s` }} />
+                              ))}
+                            </span>
+                          )}
+                          {streaming && i === msgs.length - 1 && m.text && (
+                            <span className="caret ml-0.5 inline-block h-3.5 w-[2px] translate-y-[2px] bg-acc" />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ),
+                )}
 
                 {!hasUserMsgs && (
-                  <div className="flex flex-col items-end gap-2 pt-2">
-                    {SUGGESTIONS.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => send(s)}
-                        className="rounded-full border border-line px-3.5 py-2 text-[13px] text-fg/90 transition-colors hover:border-acc/60 hover:text-fg"
-                      >
-                        {s}
-                      </button>
-                    ))}
+                  <div className="space-y-2 pt-1">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-dim">Try one of these</p>
+                    <div className="grid gap-2">
+                      {SUGGESTIONS.map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => send(s)}
+                          className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-panel-light/40 px-3.5 py-2.5 text-left text-[13px] text-fg/90 transition-colors hover:border-acc/50 hover:bg-panel-light"
+                        >
+                          <span>{s}</span>
+                          <span className="text-mut transition-colors group-hover:text-acc">→</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  send(input);
-                }}
-                className="flex items-center gap-2 border-t border-line p-2.5 pl-4 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-inset has-[input:focus-visible]:ring-acc/60"
-              >
-                <input
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  name="alfred-message"
-                  aria-label="Your message to Alfred"
-                  placeholder={placeholder}
-                  autoComplete={awaiting === "email" ? "email" : awaiting === "name" ? "name" : "off"}
-                  maxLength={600}
-                  disabled={busy}
-                  className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-fg outline-none placeholder:text-dim disabled:opacity-50"
-                />
-                <button
-                  type="submit"
-                  disabled={busy || !input.trim()}
-                  aria-label="Send message"
-                  className="grid size-10 place-items-center rounded-full bg-acc text-ink transition-[background-color,border-color,color,transform] duration-200 hover:bg-fg active:scale-95 disabled:opacity-40"
+              <div className="border-t border-line px-3 pb-3 pt-3">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    send(input);
+                  }}
+                  className="flex items-end gap-2 rounded-2xl border border-line bg-panel-light/60 p-1.5 pl-3.5 transition-colors focus-within:border-acc/60"
                 >
-                  <PaperPlaneRight size={17} weight="fill" aria-hidden />
-                </button>
-              </form>
+                  <input
+                    ref={inputRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    name="alfred-message"
+                    aria-label="Your message to Alfred"
+                    placeholder={placeholder}
+                    autoComplete={awaiting === "email" ? "email" : awaiting === "name" ? "name" : "off"}
+                    maxLength={600}
+                    disabled={busy}
+                    className="min-w-0 flex-1 bg-transparent py-2.5 text-[14.5px] text-fg outline-none placeholder:text-dim disabled:opacity-50"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy || !input.trim()}
+                    aria-label="Send message"
+                    className="grid size-9 shrink-0 place-items-center rounded-xl bg-acc text-ink transition-[background-color,transform] duration-200 hover:bg-fg active:scale-95 disabled:opacity-40"
+                  >
+                    <PaperPlaneRight size={16} weight="fill" aria-hidden />
+                  </button>
+                </form>
+                <p className="mt-2 px-1 text-[10.5px] leading-snug text-dim">
+                  Answers come from Pavan’s own project notes. Ask him to pass anything on.
+                </p>
+              </div>
             </motion.div>
           </>
         )}
