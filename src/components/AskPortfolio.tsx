@@ -353,6 +353,26 @@ export default function AskPortfolio() {
     };
   }, [open]);
 
+  // On narrow screens the hero card is already the assistant: hide the launcher while it is on screen.
+  const [narrow, setNarrow] = useState(false);
+  const [heroCardOnScreen, setHeroCardOnScreen] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1279px)");
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    const card = document.querySelector("[data-alfred-card]");
+    let io: IntersectionObserver | undefined;
+    if (card) {
+      io = new IntersectionObserver(([entry]) => setHeroCardOnScreen(entry.isIntersecting), { threshold: 0.2 });
+      io.observe(card);
+    }
+    return () => {
+      mq.removeEventListener("change", sync);
+      io?.disconnect();
+    };
+  }, []);
+
   const hasUserMsgs = msgs.some((m) => m.from === "you");
   const placeholder = awaiting === "name" ? "Your name, or a question…" : "Your message to Alfred…";
 
@@ -360,7 +380,7 @@ export default function AskPortfolio() {
     <>
       {/* Launcher button */}
       <AnimatePresence>
-        {!open && (
+        {!open && !(narrow && heroCardOnScreen) && (
           <motion.button
             type="button"
             onClick={() => setOpen(true)}
