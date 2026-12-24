@@ -219,3 +219,15 @@ article[id] {
   background: var(--color-panel-light);
 }
 .prose-blog h2 { scroll-margin-top: 6rem; }
+
+/* Hide the hero's inline Alfred card while the full chat panel is open. Visibility
+   wins over the inline opacity/transform the animation library writes on the card. */
+[data-alfred-card] {
+  transition: opacity 0.18s, transform 0.18s, visibility linear;
+}
+html[data-alfred-open="1"] [data-alfred-card] {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0 !important;
+  transform: translateY(6px) !important;
+}
