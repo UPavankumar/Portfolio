@@ -231,3 +231,15 @@ html[data-alfred-open="1"] [data-alfred-card] {
   opacity: 0 !important;
   transform: translateY(6px) !important;
 }
+
+
+/* Alfred launcher: icon-only circle on narrow screens so it stops covering page content. */
+@media (max-width: 1279px) {
+  .alfred-launcher {
+    gap: 0;
+    padding-right: 0.5rem;
+  }
+  .alfred-launcher-copy {
+    display: none;
+  }
+}
