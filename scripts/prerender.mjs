@@ -23,4 +23,14 @@ for (const r of routes) {
   writeFileSync(out, html);
   console.log(`prerendered ${r.path}`);
 }
+// The host serves this file, with a real 404 status, for any URL we did not prerender above.
+const notFoundBody = await render("/404");
+const notFoundHtml = template
+  .replace(/<title>[^<]*<\/title>/, "<title>Page not found | Pavan Kumar</title>")
+  .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, "$1That page does not exist on Pavan Kumar's site.$2")
+  .replace('<div id="root"></div>', `<div id="root">${notFoundBody}</div>`);
+writeFileSync(join(dist, "404.html"), notFoundHtml);
+console.log("prerendered 404.html");
+
 rmSync(join(root, "dist-ssr"), { recursive: true, force: true });
+
