@@ -194,6 +194,10 @@ function getSemanticAnswer(query: string, visitorName?: string): string {
   );
 }
 
+// The model emits typographic characters (non-breaking hyphens, narrow spaces) that break a copied
+// URL or email address, so they are folded back to plain ASCII as they stream.
+const plainChars = (s: string) => s.replace(/[\u2010\u2011]/g, "-").replace(/[\u00a0\u202f]/g, " ");
+
 class ModelUnavailable extends Error {}
 
 /** Stream one completion, calling `onChunk` with each piece of text. */
@@ -235,7 +239,7 @@ async function streamCompletion(
       const data = line.slice(5).trim();
       if (!data || data === "[DONE]") continue;
       try {
-        const delta: string = JSON.parse(data).choices?.[0]?.delta?.content ?? "";
+        const delta = plainChars(JSON.parse(data).choices?.[0]?.delta?.content ?? "");
         if (delta) {
           text += delta;
           onChunk(delta);
