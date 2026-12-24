@@ -200,6 +200,7 @@ export default function Hero() {
           initial={{ y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease, delay: 0.3 }}
+          data-alfred-card="true"
           className="lg:col-span-5"
         >
           <AlfredCard />
