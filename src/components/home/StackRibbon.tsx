@@ -9,7 +9,7 @@ const ITEMS: [string, string][] = [
   ["PostgreSQL", "#f472b6"],
   ["OAuth 2.0", "#34d399"],
   ["RAG", "#fb923c"],
-  ["N8n", "#5fb3e8"],
+  ["n8n", "#5fb3e8"],
   ["Power BI", "#a78bfa"],
   ["AWS", "#f472b6"],
   ["Odoo CRM", "#34d399"],
@@ -41,3 +41,4 @@ export default function StackRibbon() {
     </div>
   );
 }
+
